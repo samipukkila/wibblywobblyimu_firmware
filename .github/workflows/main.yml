@@ -16,8 +16,17 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
+    - name: Set up the build tools
+      run: docker build --tag wibblywobblyimu-firmware-builder .
+
     - name: Configure
-      run: cmake --preset Release
+      run: docker run --volume $PWD:/workspace wibblywobblyimu-firmware-builder bash -c "cmake --preset Release"
 
     - name: Build
-      run: cmake --build ${{github.workspace}}/build --preset Release
+      run: docker run --volume $PWD:/workspace wibblywobblyimu-firmware-builder bash -c "cmake --build build --preset Release"
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: build-output
+        path: |
+          firmware/build/Release/firmware.elf
