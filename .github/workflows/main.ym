@@ -1,0 +1,23 @@
+name: Build and run unit tests
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./firmware
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Configure
+      run: cmake --preset Release
+
+    - name: Build
+      run: cmake --build ${{github.workspace}}/build --preset Release
