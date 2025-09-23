@@ -1,0 +1,9 @@
+add_test(
+  TEST_NAME
+    add_tests
+  SRCS
+    add_tests.cpp
+    ${FW_ROOT}/utils/src/add.c
+  HDRS
+    ${FW_ROOT}/utils/inc/
+)
