@@ -1,0 +1,8 @@
+[submodule "firmware_unit_tests/3rdparty/fff"]
+	path = firmware_unit_tests/3rdparty/fff
+	url = https://github.com/meekrosoft/fff.git
+	branch = master
+[submodule "firmware_unit_tests/3rdparty/googletest"]
+	path = firmware_unit_tests/3rdparty/googletest
+	url = https://github.com/google/googletest.git
+	branch = main
