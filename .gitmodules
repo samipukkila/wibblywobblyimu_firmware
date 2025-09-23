@@ -6,3 +6,10 @@
 	path = firmware_unit_tests/3rdparty/googletest
 	url = https://github.com/google/googletest.git
 	branch = main
+[submodule "firmware/3rdparty/lsm6dsr-driver"]
+	path = firmware/3rdparty/lsm6dsr-driver
+	url = https://github.com/STMicroelectronics/lsm6dsr-pid.git
+	branch = master
+[submodule "firmware/3rdparty/freertos-kernel"]
+	path = firmware/3rdparty/freertos-kernel
+	url = https://github.com/FreeRTOS/FreeRTOS-Kernel.git
