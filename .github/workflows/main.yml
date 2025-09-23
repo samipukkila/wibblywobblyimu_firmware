@@ -30,3 +30,27 @@ jobs:
         name: build-output
         path: |
           firmware/build/Release/firmware.elf
+
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up the testing tools
+      run: docker build --tag wibblywobblyimu-firmware-tester firmware_unit_tests
+
+    - name: Configure
+      run: docker run --volume $PWD:/workspace wibblywobblyimu-firmware-tester bash -c "cd firmware_unit_tests && cmake --preset Test"
+
+    - name: Build
+      run: docker run --volume $PWD:/workspace wibblywobblyimu-firmware-tester bash -c "cd firmware_unit_tests && cmake --build build --preset Test"
+
+    - name: Test
+      run: docker run --volume $PWD:/workspace wibblywobblyimu-firmware-tester bash -c "cd firmware_unit_tests && ctest --preset Test --output-on-failure --no-tests=error --output-junit results.xml"
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: build-output
+        path: |
+          firmware_unit_tests/build/results.xml
