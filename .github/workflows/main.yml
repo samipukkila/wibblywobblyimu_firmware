@@ -45,3 +45,15 @@ jobs:
         name: test-output
         path: |
           firmware_unit_tests/build/results.xml
+
+  static-analysis:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up the tools
+      run: docker build --tag wibblywobblyimu-analyzer ./images/analysis
+
+    - name: Test code formatting
+      run: docker run --volume $PWD:/workspace wibblywobblyimu-firmware-tester ./ci_scripts/enforce_formatting.bash
