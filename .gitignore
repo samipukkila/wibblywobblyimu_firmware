@@ -1,5 +1,7 @@
-build/
-Testing/
+firmware/build/
+
+firmware_unit_tests/build/
+firmware_unit_tests/Testing/
 
 .mxproject
 
