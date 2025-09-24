@@ -6,3 +6,5 @@ firmware_unit_tests/Testing/
 .mxproject
 
 .vscode/settings.json
+
+doxygen_output/

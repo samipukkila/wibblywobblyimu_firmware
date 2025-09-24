@@ -54,3 +54,13 @@ jobs:
 
     - name: Test code formatting
       run: docker run --volume $PWD:/workspace wibblywobblyimu-analyzer ./ci_scripts/enforce_formatting.bash
+
+    - name: Generate documentation
+      if: always()
+      run: docker run --volume $PWD:/workspace wibblywobblyimu-analyzer ./ci_scripts/generate_documentation.bash
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: code-documentation
+        path: |
+          doxygen_output/
