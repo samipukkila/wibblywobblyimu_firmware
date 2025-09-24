@@ -2,6 +2,6 @@ FROM ubuntu:24.04
 
 RUN apt-get update && apt-get install --no-install-recommends -y \
     clang-format \
-    rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /workspace
