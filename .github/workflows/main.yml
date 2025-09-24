@@ -41,7 +41,7 @@ jobs:
       with:
         name: test-output
         path: |
-          firmware_unit_tests/build/results.xml
+          firmware_unit_tests/build/Test/results.xml
 
   static-analysis:
     runs-on: ubuntu-latest
