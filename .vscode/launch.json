@@ -40,7 +40,8 @@
             "gdbPath": "/usr/bin/gdb-multiarch",
             "armToolchainPath": "/usr/bin",
             "preLaunchTask": "build_and_flash_debug",
-            "svdFile": "${workspaceFolder}/firmware/3rdparty/STM32F103.svd"
+            "svdFile": "${workspaceFolder}/firmware/3rdparty/STM32F103.svd",
+            "rtos": "FreeRTOS"
         }
     ]
 }
