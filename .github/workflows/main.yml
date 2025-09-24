@@ -53,4 +53,4 @@ jobs:
       run: docker build --tag wibblywobblyimu-analyzer ./images/analysis
 
     - name: Test code formatting
-      run: docker run --volume $PWD:/workspace wibblywobblyimu-firmware-tester ./ci_scripts/enforce_formatting.bash
+      run: docker run --volume $PWD:/workspace wibblywobblyimu-analyzer ./ci_scripts/enforce_formatting.bash
