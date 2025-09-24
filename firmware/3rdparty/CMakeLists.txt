@@ -6,3 +6,12 @@ add_subdirectory(freertos-kernel freertos-kernel)
 target_sources(freertos_kernel PRIVATE
     freertos-kernel/portable/ThirdParty/GCC/RP2040/idle_task_static_memory.c
 )
+
+add_library(lsm6dsr_driver
+    "lsm6dsr-driver/lsm6dsr_reg.c"
+)
+
+target_include_directories(lsm6dsr_driver
+    PUBLIC
+        "lsm6dsr-driver"
+)
