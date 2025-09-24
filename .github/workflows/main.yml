@@ -17,13 +17,10 @@ jobs:
     - uses: actions/checkout@v4
 
     - name: Set up the build tools
-      run: docker build --tag wibblywobblyimu-firmware-builder .
-
-    - name: Configure
-      run: docker run --volume $PWD:/workspace wibblywobblyimu-firmware-builder bash -c "cmake --preset Release"
+      run: docker build --tag wibblywobblyimu-firmware-builder ./images/build
 
     - name: Build
-      run: docker run --volume $PWD:/workspace wibblywobblyimu-firmware-builder bash -c "cmake --build build --preset Release"
+      run: docker run --volume $PWD:/workspace wibblywobblyimu-firmware-builder ./ci_scripts/build_job.bash
 
     - uses: actions/upload-artifact@v4
       with:
@@ -38,19 +35,13 @@ jobs:
     - uses: actions/checkout@v4
 
     - name: Set up the testing tools
-      run: docker build --tag wibblywobblyimu-firmware-tester firmware_unit_tests
-
-    - name: Configure
-      run: docker run --volume $PWD:/workspace wibblywobblyimu-firmware-tester bash -c "cd firmware_unit_tests && cmake --preset Test"
-
-    - name: Build
-      run: docker run --volume $PWD:/workspace wibblywobblyimu-firmware-tester bash -c "cd firmware_unit_tests && cmake --build build --preset Test"
+      run: docker build --tag wibblywobblyimu-firmware-tester ./images/test
 
     - name: Test
-      run: docker run --volume $PWD:/workspace wibblywobblyimu-firmware-tester bash -c "cd firmware_unit_tests && ctest --preset Test --output-on-failure --no-tests=error --output-junit results.xml"
+      run: docker run --volume $PWD:/workspace wibblywobblyimu-firmware-tester ./ci_scripts/test_job.bash
 
     - uses: actions/upload-artifact@v4
       with:
-        name: build-output
+        name: test-output
         path: |
           firmware_unit_tests/build/results.xml
