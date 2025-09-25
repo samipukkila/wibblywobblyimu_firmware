@@ -5,6 +5,7 @@
 
 #include "can.h"
 #include "dma.h"
+#include "execution_analyzer.h"
 #include "gpio.h"
 #include "spi.h"
 #include "tim.h"
@@ -20,8 +21,19 @@ static StackType_t ExampleTask_stack[configMINIMAL_STACK_SIZE];
 void ExampleTask(void *parameters) {
   (void)parameters;
 
+  execution_analyzer_t analyzer = EXECUTION_ANALYZER_INIT;
+  uint32_t periodicity[10] = {0u};
+  (void)periodicity;
+  uint8_t index = 0;
+
   while (1) {
-    vTaskDelay(100);
+    (void)ExecutionAnalyzer_Begin(&analyzer);
+
+    vTaskDelay(pdMS_TO_TICKS(50));
+
+    (void)ExecutionAnalyzer_End(&analyzer);
+    periodicity[index] = ExecutionAnalyzer_GetLastPeriodicity(&analyzer);
+    index = (index + 1) % 10;
   }
 }
 
