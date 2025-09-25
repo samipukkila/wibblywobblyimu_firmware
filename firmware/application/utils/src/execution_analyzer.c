@@ -34,7 +34,7 @@ uint8_t ExecutionAnalyzer_End(execution_analyzer_t *analyzer) {
     periodicity = now - analyzer->execution_start_time;
   } else {
     // Timer overrun (wrap-around)
-    periodicity = (TickUs_MaxTicks() + 1 - analyzer->execution_start_time) + now;
+    periodicity = (TickUs_MaxTicks() - analyzer->execution_start_time) + now;
   }
 
   analyzer->cycle_started = false;

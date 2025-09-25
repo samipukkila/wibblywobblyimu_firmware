@@ -33,6 +33,16 @@ def main(args):
     logging.info(f"Writing fake to {fake_path}")
     os.system(" ".join(cmd))
 
+    cmd = [
+        "clang-format",
+        "-i",
+        str(fake_path.resolve()),
+    ]
+
+    logging.debug(f"Running: {cmd}")
+    logging.info(f"Formatting {fake_path}")
+    subprocess.run(cmd, check=True)
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
