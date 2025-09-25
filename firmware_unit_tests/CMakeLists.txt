@@ -32,6 +32,8 @@ function(add_test)
 
   target_include_directories(${arg_TEST_NAME} PUBLIC
     ${arg_HDRS}
+    ${TESTS_ROOT}/3rdparty/fff/
+    ${TESTS_ROOT}/fakes/
   )
 
   target_link_libraries(

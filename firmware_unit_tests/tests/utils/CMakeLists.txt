@@ -32,3 +32,14 @@ add_test(
     ${FW_ROOT}/utils/inc/
     ${TESTS_ROOT}/3rdparty/fff/
 )
+
+
+add_test(
+  TEST_NAME
+    execution_analyzer_test
+  SRCS
+    execution_analyzer_test.cpp
+    ${FW_ROOT}/application/utils/src/execution_analyzer.c
+  HDRS
+    ${FW_ROOT}/application/utils/inc/
+)
