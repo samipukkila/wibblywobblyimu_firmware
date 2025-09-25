@@ -12,7 +12,7 @@ add_library(wibblywobblyimu_application
     ${PROJECT_SOURCES}
 )
 
-target_include_directories(wibblywobblyimu_application PRIVATE
+target_include_directories(wibblywobblyimu_application PUBLIC
     ${PROJECT_INCLUDE_DIRECTORIES}
 )
 
