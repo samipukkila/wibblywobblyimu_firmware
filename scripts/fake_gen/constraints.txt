@@ -1,0 +1,9 @@
+autofff==0.5
+configobj==5.0.9
+overrides==7.7.0
+phmutest==0.0.3
+pycparser==2.23
+pycparser-fake-libc==2.21
+python-dateutil==2.9.0.post0
+six==1.17.0
+validator==0.7.1

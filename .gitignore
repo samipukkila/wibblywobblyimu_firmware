@@ -8,3 +8,5 @@ firmware_unit_tests/Testing/
 .vscode/settings.json
 
 doxygen_output/
+
+.venv

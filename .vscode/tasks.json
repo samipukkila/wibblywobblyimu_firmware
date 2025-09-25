@@ -64,6 +64,12 @@
                 "kind": "test",
                 "isDefault": true
             }
+        },
+        {
+            "label": "create_fake",
+            "type": "shell",
+            "command": "python -m venv ${workspaceFolder}/scripts/fake_gen/.venv && . ${workspaceFolder}/scripts/fake_gen/.venv/bin/activate && python -m pip install -r  ${workspaceFolder}/scripts/fake_gen/requirements.txt && python ${workspaceFolder}/scripts/fake_gen/fake_gen.py ${file}",
+            "problemMatcher": []
         }
     ]
 }
