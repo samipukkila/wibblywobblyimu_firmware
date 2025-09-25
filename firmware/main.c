@@ -45,6 +45,8 @@ int main(void) {
   MX_SPI1_Init();
   MX_TIM2_Init();
 
+  HAL_TIM_Base_Start(&htim2);
+
   (void)xTaskCreateStatic(InitTask, "InitTask", configMINIMAL_STACK_SIZE, NULL,
                           0u, &(InitTask_stack[0]), &(InitTask_TCB));
   vTaskStartScheduler();
