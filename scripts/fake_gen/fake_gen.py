@@ -1,7 +1,7 @@
 import argparse
 import logging
 import pathlib
-import os
+import subprocess
 import pycparser_fake_libc
 
 SCRIPT_DIR = pathlib.Path(__file__).parent
@@ -31,7 +31,7 @@ def main(args):
 
     logging.debug(f"Running: {cmd}")
     logging.info(f"Writing fake to {fake_path}")
-    os.system(" ".join(cmd))
+    subprocess.run(cmd, check=True)
 
     cmd = [
         "clang-format",
