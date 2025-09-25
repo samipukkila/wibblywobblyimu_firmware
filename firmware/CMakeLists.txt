@@ -24,13 +24,18 @@ add_executable(${CMAKE_PROJECT_NAME})
 add_subdirectory(cubemx/cmake/stm32cubemx)
 add_subdirectory(freertos_integration)
 add_subdirectory(3rdparty)
+add_subdirectory(application)
+
+target_link_libraries(wibblywobblyimu_application
+    stm32cubemx
+    freertos_kernel
+    lsm6dsr_driver
+)
 
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     main.c
 )
 
 target_link_libraries(${CMAKE_PROJECT_NAME}
-    stm32cubemx
-    freertos_kernel
-    lsm6dsr_driver
+    wibblywobblyimu_application
 )
