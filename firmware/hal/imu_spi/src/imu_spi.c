@@ -99,6 +99,7 @@ int32_t ImuSpi_ReadDma(uint8_t reg, uint16_t len,
       &hspi1, s_dma_send_buffer, s_dma_receive_buffer, len + 1u);
 
   if (retval != HAL_OK) {
+    HAL_GPIO_WritePin(imu_cs_GPIO_Port, imu_cs_Pin, GPIO_PIN_SET);
     return 1;
   }
 
