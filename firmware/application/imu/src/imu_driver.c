@@ -104,25 +104,20 @@ float ImuDriver_RawGyroToRadPerSec(int16_t input) {
   return lsm6dsr_from_fs125dps_to_mdps(input) / 1000.0f * DEG_IN_RAD;
 }
 
+static inline int16_t ImuDriver_DecodeInt16(uint8_t lsb, int8_t msb) {
+  int16_t converted_value = (int16_t)lsb | (((int16_t)msb) << 8);
+  return converted_value;
+}
+
 static imu_output_t ImuDriver_RawDataToOutput(
     const uint8_t raw_data[IMU_RAW_OUTPUT_ITEM_SIZE]) {
-  int16_t angular_velocity_x = (int16_t)raw_data[1];
-  angular_velocity_x = (angular_velocity_x * 256) + (int16_t)raw_data[0];
+  int16_t angular_velocity_x = ImuDriver_DecodeInt16(raw_data[0], raw_data[1]);
+  int16_t angular_velocity_y = ImuDriver_DecodeInt16(raw_data[2], raw_data[3]);
+  int16_t angular_velocity_z = ImuDriver_DecodeInt16(raw_data[4], raw_data[5]);
 
-  int16_t angular_velocity_y = (int16_t)raw_data[3];
-  angular_velocity_y = (angular_velocity_y * 256) + (int16_t)raw_data[2];
-
-  int16_t angular_velocity_z = (int16_t)raw_data[5];
-  angular_velocity_z = (angular_velocity_z * 256) + (int16_t)raw_data[4];
-
-  int16_t acceleration_x = (int16_t)raw_data[7];
-  acceleration_x = (acceleration_x * 256) + (int16_t)raw_data[6];
-
-  int16_t acceleration_y = (int16_t)raw_data[9];
-  acceleration_y = (acceleration_y * 256) + (int16_t)raw_data[8];
-
-  int16_t acceleration_z = (int16_t)raw_data[11];
-  acceleration_z = (acceleration_z * 256) + (int16_t)raw_data[10];
+  int16_t acceleration_x = ImuDriver_DecodeInt16(raw_data[6], raw_data[7]);
+  int16_t acceleration_y = ImuDriver_DecodeInt16(raw_data[8], raw_data[9]);
+  int16_t acceleration_z = ImuDriver_DecodeInt16(raw_data[10], raw_data[11]);
 
   imu_output_t imu_out = {
       .angular_velocity =
