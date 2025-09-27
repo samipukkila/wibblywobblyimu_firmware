@@ -91,7 +91,6 @@ int32_t ImuSpi_ReadDma(uint8_t reg, uint16_t len,
   }
 
   s_dma_read_ready_callback = read_ready_callback;
-  s_dma_in_progress = true;
   s_dma_send_buffer[0] = (reg | 0x80);
 
   HAL_GPIO_WritePin(imu_cs_GPIO_Port, imu_cs_Pin, GPIO_PIN_RESET);
@@ -102,6 +101,8 @@ int32_t ImuSpi_ReadDma(uint8_t reg, uint16_t len,
   if (retval != HAL_OK) {
     return 1;
   }
+
+  s_dma_in_progress = true;
 
   return 0;
 }
