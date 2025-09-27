@@ -1,5 +1,3 @@
-
-
 file(GLOB PROJECT_INCLUDE_DIRECTORIES
     */inc
 )
