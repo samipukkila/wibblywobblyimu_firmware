@@ -1,6 +1,7 @@
 #include "imu_driver.h"
 
 #include "FreeRTOS.h"
+#include "debug_markers.h"
 #include "imu_execution_analyzers.h"
 #include "imu_spi.h"
 #include "lsm6dsr_reg.h"
@@ -144,6 +145,7 @@ imu_output_t ImuDriver_WaitForData(void) {
 
   (void)xQueueReceive(s_imu_raw_output_queue, raw_data_buffer, portMAX_DELAY);
   ExecutionAnalyzer_End(&g_imu_exec_int_2_decoding);
+  DebugMarkers_SetDbg1(false);
 
   ExecutionAnalyzer_Begin(&g_imu_exec_data_decoding);
   imu_output_t imu_out = ImuDriver_RawDataToOutput(raw_data_buffer);
@@ -171,6 +173,7 @@ static void ImuDriver_DataReadCallback(uint8_t *data, uint16_t len) {
 static void ImuDriver_Int1Callback(void) {
   ExecutionAnalyzer_Begin(&g_imu_exec_read_start_int);
   ExecutionAnalyzer_Begin(&g_imu_exec_int_2_decoding);
+  DebugMarkers_SetDbg1(true);
 
   ImuSpi_ReadDma(LSM6DSR_OUTX_L_G, 12u, ImuDriver_DataReadCallback);
 
