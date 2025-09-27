@@ -6,6 +6,7 @@
 #define IMU_SPI_MAX_READ_LEN (14u)
 
 typedef void (*ImuSpi_ReadDmaReadyFunction)(uint8_t *, uint16_t);
+typedef void (*ImuSpi_OnInterruptFunction)(void);
 
 /**
  * @brief Write a single byte to an IMU register over SPI (blocking).
@@ -54,5 +55,19 @@ void ImuSpi_Delay(uint32_t ms);
  */
 int32_t ImuSpi_ReadDma(void *handle, uint8_t reg, uint16_t len,
                        ImuSpi_ReadDmaReadyFunction read_ready_callback);
+
+/**
+ * @brief Set the callback function for IMU INT1 interrupt.
+ *
+ * @param callback Function to call on INT1 interrupt (can be NULL to disable).
+ */
+void ImuSpi_SetInt1Callback(ImuSpi_OnInterruptFunction callback);
+
+/**
+ * @brief Set the callback function for IMU INT2 interrupt.
+ *
+ * @param callback Function to call on INT2 interrupt (can be NULL to disable).
+ */
+void ImuSpi_SetInt2Callback(ImuSpi_OnInterruptFunction callback);
 
 #endif

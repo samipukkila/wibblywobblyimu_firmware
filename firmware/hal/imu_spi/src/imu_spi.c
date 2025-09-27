@@ -17,6 +17,9 @@ static bool s_dma_in_progress = false;
 
 static ImuSpi_ReadDmaReadyFunction s_dma_read_ready_callback = NULL;
 
+static ImuSpi_OnInterruptFunction s_int1_callback = NULL;
+static ImuSpi_OnInterruptFunction s_int2_callback = NULL;
+
 int32_t ImuSpi_WriteSync(void *handle, uint8_t reg, const uint8_t *bufp,
                          uint16_t len) {
   (void)handle;
@@ -104,6 +107,14 @@ int32_t ImuSpi_ReadDma(void *handle, uint8_t reg, uint16_t len,
   return 0;
 }
 
+void ImuSpi_SetInt1Callback(ImuSpi_OnInterruptFunction callback) {
+  s_int1_callback = callback;
+}
+
+void ImuSpi_SetInt2Callback(ImuSpi_OnInterruptFunction callback) {
+  s_int2_callback = callback;
+}
+
 void __attribute__((used)) HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi) {
   if (hspi->Instance == hspi1.Instance) {
     HAL_GPIO_WritePin(imu_cs_GPIO_Port, imu_cs_Pin, GPIO_PIN_SET);
@@ -114,6 +125,18 @@ void __attribute__((used)) HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi) {
       // address
       s_dma_read_ready_callback(s_dma_receive_buffer + 1,
                                 hspi->RxXferSize - 1u);
+    }
+  }
+}
+
+void __attribute__((used)) HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) {
+  if (GPIO_Pin == imu_int1_Pin) {
+    if (s_int1_callback != NULL) {
+      s_int1_callback();
+    }
+  } else if (GPIO_Pin == imu_int2_Pin) {
+    if (s_int2_callback != NULL) {
+      s_int2_callback();
     }
   }
 }

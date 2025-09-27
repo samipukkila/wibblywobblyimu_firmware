@@ -82,7 +82,13 @@ uint8_t ImuDriver_Config(void) {
   return RETURN_CODE_OK;
 }
 
+static void ImuDriver_Int1Callback(void) {}
+static void ImuDriver_Int2Callback(void) {}
+
 uint8_t ImuDriver_Init(void) {
+  ImuSpi_SetInt1Callback(ImuDriver_Int1Callback);
+  ImuSpi_SetInt2Callback(ImuDriver_Int2Callback);
+
   s_imu_ctx.mdelay(BOOT_TIME_MS);
   const uint8_t retval = ImuDriver_Config();
 
