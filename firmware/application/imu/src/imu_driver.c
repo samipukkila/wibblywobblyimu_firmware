@@ -1,10 +1,20 @@
 #include "imu_driver.h"
 
+#include "FreeRTOS.h"
 #include "imu_spi.h"
 #include "lsm6dsr_reg.h"
+#include "queue.h"
 #include "return_codes.h"
 
 #define BOOT_TIME_MS (10)
+
+#define IMU_RAW_OUTPUT_QUEUE_LENGTH 1u
+#define IMU_RAW_OUTPUT_ITEM_SIZE 12u
+
+static QueueHandle_t s_imu_raw_output_queue;
+static StaticQueue_t s_imu_raw_output_queue_data;
+uint8_t s_imu_raw_output_queue_storage[IMU_RAW_OUTPUT_QUEUE_LENGTH *
+                                       IMU_RAW_OUTPUT_ITEM_SIZE];
 
 static const stmdev_ctx_t s_imu_ctx = {
     .write_reg = ImuSpi_WriteSync,
@@ -82,10 +92,35 @@ uint8_t ImuDriver_Config(void) {
   return RETURN_CODE_OK;
 }
 
-static void ImuDriver_Int1Callback(void) {}
+static void ImuDriver_DataReadCallback(uint8_t *data, uint16_t len) {
+  if (len != IMU_RAW_OUTPUT_ITEM_SIZE) {
+    return;
+  }
+  BaseType_t xHigherPriorityTaskWoken;
+
+  (void)xQueueSendToBackFromISR(s_imu_raw_output_queue, data,
+                                &xHigherPriorityTaskWoken);
+
+  if (xHigherPriorityTaskWoken) {
+    portYIELD_FROM_ISR(pdTRUE);
+  }
+}
+
+static void ImuDriver_Int1Callback(void) {
+  ImuSpi_ReadDma(LSM6DSR_OUTX_L_G, 12u, ImuDriver_DataReadCallback);
+}
+
 static void ImuDriver_Int2Callback(void) {}
 
 uint8_t ImuDriver_Init(void) {
+  s_imu_raw_output_queue = xQueueCreateStatic(
+      IMU_RAW_OUTPUT_QUEUE_LENGTH, IMU_RAW_OUTPUT_ITEM_SIZE,
+      s_imu_raw_output_queue_storage, &s_imu_raw_output_queue_data);
+
+  if (s_imu_raw_output_queue == NULL) {
+    return RETURN_CODE_ERROR;
+  }
+
   ImuSpi_SetInt1Callback(ImuDriver_Int1Callback);
   ImuSpi_SetInt2Callback(ImuDriver_Int2Callback);
 

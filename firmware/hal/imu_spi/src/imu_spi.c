@@ -81,9 +81,8 @@ int32_t ImuSpi_ReadSync(void *handle, uint8_t reg, uint8_t *bufp,
 
 void ImuSpi_Delay(uint32_t ms) { vTaskDelay(pdMS_TO_TICKS(ms)); }
 
-int32_t ImuSpi_ReadDma(void *handle, uint8_t reg, uint16_t len,
+int32_t ImuSpi_ReadDma(uint8_t reg, uint16_t len,
                        ImuSpi_ReadDmaReadyFunction read_ready_callback) {
-  (void)handle;
   if (len > IMU_SPI_MAX_READ_LEN) {
     return 1;
   }

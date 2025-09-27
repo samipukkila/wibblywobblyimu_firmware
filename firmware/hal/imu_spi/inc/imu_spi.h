@@ -45,7 +45,6 @@ void ImuSpi_Delay(uint32_t ms);
 /**
  * @brief Start a DMA-based read from an IMU register over SPI (non-blocking).
  *
- * @param handle Pointer to the SPI handle (must not be NULL).
  * @param reg Register address to read from.
  * @param len Number of bytes to read (must be <= IMU_SPI_MAX_READ_LEN).
  * @param read_ready_callback Callback to invoke when read completes (must not
@@ -53,7 +52,7 @@ void ImuSpi_Delay(uint32_t ms);
  * bytes read. The callback is invoked from the SPI IRQ context
  * @return 0 on success, 1 on error (invalid args, busy, or HAL failure).
  */
-int32_t ImuSpi_ReadDma(void *handle, uint8_t reg, uint16_t len,
+int32_t ImuSpi_ReadDma(uint8_t reg, uint16_t len,
                        ImuSpi_ReadDmaReadyFunction read_ready_callback);
 
 /**
