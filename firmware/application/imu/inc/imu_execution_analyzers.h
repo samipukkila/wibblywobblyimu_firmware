@@ -1,0 +1,12 @@
+#ifndef IMU_EXECUTION_ANALYZERS_H_
+#define IMU_EXECUTION_ANALYZERS_H_
+
+#include "execution_analyzer.h"
+
+extern execution_analyzer_t g_imu_exec_read_start_int;
+extern execution_analyzer_t g_imu_exec_read_receive_int;
+extern execution_analyzer_t g_imu_exec_data_decoding;
+
+extern execution_analyzer_t g_imu_exec_int_2_decoding;
+
+#endif

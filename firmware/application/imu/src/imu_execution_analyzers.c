@@ -1,0 +1,7 @@
+#include "execution_analyzer.h"
+
+execution_analyzer_t g_imu_exec_read_start_int = EXECUTION_ANALYZER_INIT;
+execution_analyzer_t g_imu_exec_read_receive_int = EXECUTION_ANALYZER_INIT;
+execution_analyzer_t g_imu_exec_data_decoding = EXECUTION_ANALYZER_INIT;
+
+execution_analyzer_t g_imu_exec_int_2_decoding = EXECUTION_ANALYZER_INIT;
