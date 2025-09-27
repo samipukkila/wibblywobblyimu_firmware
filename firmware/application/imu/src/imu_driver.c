@@ -106,22 +106,22 @@ float ImuDriver_RawGyroToRadPerSec(int16_t input) {
 
 static imu_output_t ImuDriver_RawDataToOutput(
     const uint8_t raw_data[IMU_RAW_OUTPUT_ITEM_SIZE]) {
-  uint16_t angular_velocity_x = (int16_t)raw_data[1];
+  int16_t angular_velocity_x = (int16_t)raw_data[1];
   angular_velocity_x = (angular_velocity_x * 256) + (int16_t)raw_data[0];
 
-  uint16_t angular_velocity_y = (int16_t)raw_data[3];
+  int16_t angular_velocity_y = (int16_t)raw_data[3];
   angular_velocity_y = (angular_velocity_y * 256) + (int16_t)raw_data[2];
 
-  uint16_t angular_velocity_z = (int16_t)raw_data[5];
+  int16_t angular_velocity_z = (int16_t)raw_data[5];
   angular_velocity_z = (angular_velocity_z * 256) + (int16_t)raw_data[4];
 
-  uint16_t acceleration_x = (int16_t)raw_data[7];
+  int16_t acceleration_x = (int16_t)raw_data[7];
   acceleration_x = (acceleration_x * 256) + (int16_t)raw_data[6];
 
-  uint16_t acceleration_y = (int16_t)raw_data[9];
+  int16_t acceleration_y = (int16_t)raw_data[9];
   acceleration_y = (acceleration_y * 256) + (int16_t)raw_data[8];
 
-  uint16_t acceleration_z = (int16_t)raw_data[11];
+  int16_t acceleration_z = (int16_t)raw_data[11];
   acceleration_z = (acceleration_z * 256) + (int16_t)raw_data[10];
 
   imu_output_t imu_out = {
