@@ -6,7 +6,9 @@
 #include "queue.h"
 #include "return_codes.h"
 
-#define BOOT_TIME_MS (10)
+#define BOOT_TIME_MS (10u)
+#define DEG_IN_RAD (0.0174532925f)
+#define G_IN_MS2 (9.80665f)
 
 #define IMU_RAW_OUTPUT_QUEUE_LENGTH 1u
 #define IMU_RAW_OUTPUT_ITEM_SIZE 12u
@@ -90,6 +92,58 @@ uint8_t ImuDriver_Config(void) {
   }
 
   return RETURN_CODE_OK;
+}
+
+float ImuDriver_RawAccelToMs2(int16_t input) {
+  return lsm6dsr_from_fs2g_to_mg(input) / 1000.0f * G_IN_MS2;
+}
+
+float ImuDriver_RawGyroToRadPerSec(int16_t input) {
+  return lsm6dsr_from_fs125dps_to_mdps(input) / 1000.0f * DEG_IN_RAD;
+}
+
+static imu_output_t ImuDriver_RawDataToOutput(
+    const uint8_t raw_data[IMU_RAW_OUTPUT_ITEM_SIZE]) {
+  uint16_t angular_velocity_x = (int16_t)raw_data[1];
+  angular_velocity_x = (angular_velocity_x * 256) + (int16_t)raw_data[0];
+
+  uint16_t angular_velocity_y = (int16_t)raw_data[3];
+  angular_velocity_y = (angular_velocity_y * 256) + (int16_t)raw_data[2];
+
+  uint16_t angular_velocity_z = (int16_t)raw_data[5];
+  angular_velocity_z = (angular_velocity_z * 256) + (int16_t)raw_data[4];
+
+  uint16_t acceleration_x = (int16_t)raw_data[7];
+  acceleration_x = (acceleration_x * 256) + (int16_t)raw_data[6];
+
+  uint16_t acceleration_y = (int16_t)raw_data[9];
+  acceleration_y = (acceleration_y * 256) + (int16_t)raw_data[8];
+
+  uint16_t acceleration_z = (int16_t)raw_data[11];
+  acceleration_z = (acceleration_z * 256) + (int16_t)raw_data[10];
+
+  imu_output_t imu_out = {
+      .angular_velocity =
+          {
+              ImuDriver_RawGyroToRadPerSec(angular_velocity_x),
+              ImuDriver_RawGyroToRadPerSec(angular_velocity_y),
+              ImuDriver_RawGyroToRadPerSec(angular_velocity_z),
+          },
+      .acceleration = {
+          ImuDriver_RawAccelToMs2(acceleration_x),
+          ImuDriver_RawAccelToMs2(acceleration_y),
+          ImuDriver_RawAccelToMs2(acceleration_z),
+      }};
+
+  return imu_out;
+}
+
+imu_output_t ImuDriver_WaitForData(void) {
+  uint8_t raw_data_buffer[IMU_RAW_OUTPUT_ITEM_SIZE];
+
+  (void)xQueueReceive(s_imu_raw_output_queue, raw_data_buffer, portMAX_DELAY);
+
+  return ImuDriver_RawDataToOutput(raw_data_buffer);
 }
 
 static void ImuDriver_DataReadCallback(uint8_t *data, uint16_t len) {
