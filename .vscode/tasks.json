@@ -70,6 +70,12 @@
             "type": "shell",
             "command": "python -m venv ${workspaceFolder}/scripts/fake_gen/.venv && . ${workspaceFolder}/scripts/fake_gen/.venv/bin/activate && python -m pip install -r  ${workspaceFolder}/scripts/fake_gen/requirements.txt && python ${workspaceFolder}/scripts/fake_gen/fake_gen.py ${file}",
             "problemMatcher": []
+        },
+        {
+            "label": "update_can_dbc",
+            "type": "shell",
+            "command": "python -m venv ${workspaceFolder}/scripts/dbc_gen/.venv && . ${workspaceFolder}/scripts/dbc_gen/.venv/bin/activate && python -m pip install -r  ${workspaceFolder}/scripts/dbc_gen/requirements.txt && ${workspaceFolder}/scripts/dbc_gen/generate_can_databases.bash",
+            "problemMatcher": []
         }
     ]
 }

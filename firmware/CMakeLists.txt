@@ -37,6 +37,7 @@ target_link_libraries(wibblywobblyimu_application
     freertos_kernel
     lsm6dsr_driver
     wibblywobblyimu_hal
+    wibblywobblyimu_cantools_generated
 )
 
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE

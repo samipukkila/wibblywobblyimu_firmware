@@ -15,3 +15,12 @@ target_include_directories(lsm6dsr_driver
     PUBLIC
         "lsm6dsr-driver"
 )
+
+add_library(wibblywobblyimu_cantools_generated
+    "cantools_generated/wibbly_wobbly_imu_can.c"
+)
+
+target_include_directories(wibblywobblyimu_cantools_generated
+    PUBLIC
+        "cantools_generated"
+)
