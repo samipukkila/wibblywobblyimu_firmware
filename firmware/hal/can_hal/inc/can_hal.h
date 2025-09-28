@@ -4,7 +4,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-typedef void (*CanHal_RxCallbackFunction_t)(uint32_t, uint32_t, uint8_t[8]);
+typedef void (*CanHal_RxCallbackFunction_t)(uint32_t msg_id, uint32_t msg_len,
+                                            uint8_t data[8]);
 
 /**
  * @brief Initializes the CAN hardware abstraction layer
