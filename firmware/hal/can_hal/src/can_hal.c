@@ -57,7 +57,8 @@ void __attribute__((used)) HAL_CAN_RxFifo0MsgPendingCallback(
   }
 }
 
-uint8_t CanHal_Send(uint32_t msg_id, uint32_t msg_len, const uint8_t msg_data[],
+uint8_t CanHal_Send(uint32_t msg_id, uint32_t msg_len,
+                    const uint8_t *const msg_data,
                     void (*sent_callback)(void)) {
   uint32_t mailbox;
 

@@ -5,7 +5,7 @@
 #include <stdint.h>
 
 typedef void (*CanHal_RxCallbackFunction_t)(uint32_t msg_id, uint32_t msg_len,
-                                            uint8_t data[8]);
+                                            const uint8_t* const data);
 
 /**
  * @brief Initializes the CAN hardware abstraction layer
@@ -22,8 +22,8 @@ uint8_t CanHal_Init(void);
  * NULL)
  * @return 0 on success
  */
-uint8_t CanHal_Send(uint32_t msg_id, uint32_t msg_len, const uint8_t msg_data[],
-                    void (*sent_callback)(void));
+uint8_t CanHal_Send(uint32_t msg_id, uint32_t msg_len,
+                    const uint8_t* const msg_data, void (*sent_callback)(void));
 
 /**
  * @brief Sets the callback function for received CAN messages
