@@ -9,4 +9,7 @@ extern execution_analyzer_t g_imu_exec_data_decoding;
 
 extern execution_analyzer_t g_imu_exec_int_2_decoding;
 
+extern execution_analyzer_t g_imu_exec_int_2_accel_sent;
+extern execution_analyzer_t g_imu_exec_int_2_gyro_sent;
+
 #endif

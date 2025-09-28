@@ -1,10 +1,20 @@
 #include "can_msg_sender.h"
 
 #include "can_hal.h"
+#include "debug_markers.h"
+#include "imu_execution_analyzers.h"
 #include "wibbly_wobbly_imu_can.h"
 
 static uint8_t s_imu_accelerometer_counter = 0u;
 static uint8_t s_imu_gyro_counter = 0u;
+
+static void CanMsgSender_ImuAccelerationSentCallback(void) {
+  ExecutionAnalyzer_End(&g_imu_exec_int_2_accel_sent);
+}
+static void CanMsgSender_ImuGyroSentCallback(void) {
+  ExecutionAnalyzer_End(&g_imu_exec_int_2_gyro_sent);
+  DebugMarkers_SetDbg1(false);
+}
 
 static uint8_t CanMsgSender_SendImuAcceleration(const imu_output_t *data) {
   uint8_t accelerometer_can_buffer
@@ -32,10 +42,10 @@ static uint8_t CanMsgSender_SendImuAcceleration(const imu_output_t *data) {
     return 1;
   }
 
-  uint8_t retval =
-      CanHal_Send(WIBBLY_WOBBLY_IMU_CAN_ACCELEROMETER_READOUT_FRAME_ID,
-                  WIBBLY_WOBBLY_IMU_CAN_ACCELEROMETER_READOUT_LENGTH,
-                  accelerometer_can_buffer, NULL);
+  uint8_t retval = CanHal_Send(
+      WIBBLY_WOBBLY_IMU_CAN_ACCELEROMETER_READOUT_FRAME_ID,
+      WIBBLY_WOBBLY_IMU_CAN_ACCELEROMETER_READOUT_LENGTH,
+      accelerometer_can_buffer, CanMsgSender_ImuAccelerationSentCallback);
   if (retval == 0) {
     s_imu_accelerometer_counter++;
   }
@@ -67,9 +77,10 @@ static uint8_t CanMsgSender_SendImuGyro(const imu_output_t *data) {
     return 1;
   }
 
-  uint8_t retval = CanHal_Send(WIBBLY_WOBBLY_IMU_CAN_GYROSCOPE_READOUT_FRAME_ID,
-                               WIBBLY_WOBBLY_IMU_CAN_GYROSCOPE_READOUT_LENGTH,
-                               gyro_can_buffer, NULL);
+  uint8_t retval =
+      CanHal_Send(WIBBLY_WOBBLY_IMU_CAN_GYROSCOPE_READOUT_FRAME_ID,
+                  WIBBLY_WOBBLY_IMU_CAN_GYROSCOPE_READOUT_LENGTH,
+                  gyro_can_buffer, CanMsgSender_ImuGyroSentCallback);
   if (retval == 0) {
     s_imu_gyro_counter++;
   }
