@@ -1,11 +1,12 @@
 import argparse
 import cantools
+import math
 
 ACCELERATION_MSG_ID = 0x100
 ACCELERATION_FSR_MS2 = 2.0 * 9.81
 
 GYRO_MSG_ID = 0x101
-GYRO_FSR_RAD_S = 125.0 * (3.141592653589793 / 180.0)
+GYRO_FSR_RAD_S = 125.0 * (math.pi / 180.0)
 
 
 class MsgGenerator:
