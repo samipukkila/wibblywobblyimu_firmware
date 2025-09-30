@@ -55,7 +55,7 @@ void MX_GPIO_Init(void)
   HAL_GPIO_WritePin(imu_cs_GPIO_Port, imu_cs_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOC, led1_Pin|dbg1_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOC, led_Pin|dbg1_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin : PtPin */
   GPIO_InitStruct.Pin = dbg2_Pin;
@@ -83,7 +83,7 @@ void MX_GPIO_Init(void)
   HAL_GPIO_Init(imu_int2_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pins : PCPin PCPin */
-  GPIO_InitStruct.Pin = led1_Pin|dbg1_Pin;
+  GPIO_InitStruct.Pin = led_Pin|dbg1_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
@@ -102,10 +102,10 @@ void MX_GPIO_Init(void)
   HAL_GPIO_Init(dbg3_GPIO_Port, &GPIO_InitStruct);
 
   /* EXTI interrupt init*/
-  HAL_NVIC_SetPriority(EXTI0_IRQn, 13, 0);
+  HAL_NVIC_SetPriority(EXTI0_IRQn, 12, 0);
   HAL_NVIC_EnableIRQ(EXTI0_IRQn);
 
-  HAL_NVIC_SetPriority(EXTI9_5_IRQn, 13, 0);
+  HAL_NVIC_SetPriority(EXTI9_5_IRQn, 12, 0);
   HAL_NVIC_EnableIRQ(EXTI9_5_IRQn);
 
 }

@@ -67,8 +67,8 @@ void Error_Handler(void);
 #define imu_int2_Pin GPIO_PIN_0
 #define imu_int2_GPIO_Port GPIOB
 #define imu_int2_EXTI_IRQn EXTI0_IRQn
-#define led1_Pin GPIO_PIN_6
-#define led1_GPIO_Port GPIOC
+#define led_Pin GPIO_PIN_6
+#define led_GPIO_Port GPIOC
 #define dbg3_Pin GPIO_PIN_10
 #define dbg3_GPIO_Port GPIOA
 #define dbg1_Pin GPIO_PIN_10

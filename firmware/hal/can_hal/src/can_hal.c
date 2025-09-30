@@ -114,6 +114,4 @@ void __attribute__((used)) HAL_CAN_TxMailbox2CompleteCallback(
   }
 }
 
-bool CanHal_BusIsHealthy(void) {
-  return (hcan.ErrorCode == HAL_CAN_ERROR_NONE);
-}
+bool CanHal_BusIsHealthy(void) { return (hcan.Instance->ESR == 0); }
