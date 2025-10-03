@@ -3,7 +3,7 @@
 #include "FreeRTOS.h"
 #include "queue.h"
 
-extern QueueHandle_t g_imutasks_measurements_queue;
+extern QueueHandle_t g_imu_measurements_queue;
 
 /**
  * @brief Initialize IMU hardware and related peripherals.

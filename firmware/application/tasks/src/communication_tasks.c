@@ -7,12 +7,10 @@
 #include "task.h"
 #include "task_priorities.h"
 
-#define COMMUNICATIONTASKS_SEND_IMU_DATA_STACK_SIZE \
-  (configMINIMAL_STACK_SIZE * 2)
+#define SEND_IMU_DATA_STACK_SIZE (configMINIMAL_STACK_SIZE * 2)
 
-static StaticTask_t CommunicationTasks_SendImuData_TCB;
-static StackType_t CommunicationTasks_SendImuData_stack
-    [COMMUNICATIONTASKS_SEND_IMU_DATA_STACK_SIZE];
+static StaticTask_t s_SendImuData_TCB;
+static StackType_t s_SendImuData_stack[SEND_IMU_DATA_STACK_SIZE];
 
 void CommunicationTasks_Init(void) { (void)CanHal_Init(); }
 
@@ -21,8 +19,7 @@ void CommunicationTasks_SendImuData(void *parameters) {
 
   while (1) {
     imu_output_t imu_data = {0};
-    (void)xQueueReceive(g_imutasks_measurements_queue, &imu_data,
-                        portMAX_DELAY);
+    (void)xQueueReceive(g_imu_measurements_queue, &imu_data, portMAX_DELAY);
     (void)CanMsgSender_SendImuData(&imu_data);
   }
 }
@@ -30,7 +27,6 @@ void CommunicationTasks_SendImuData(void *parameters) {
 void CommunicationTasks_CreateAndStartTasks(void) {
   (void)xTaskCreateStatic(
       CommunicationTasks_SendImuData, "CommunicationTasks_SendImuData",
-      COMMUNICATIONTASKS_SEND_IMU_DATA_STACK_SIZE, NULL,
-      COMMUNICATION_TASK_PRIORITY, &(CommunicationTasks_SendImuData_stack[0]),
-      &(CommunicationTasks_SendImuData_TCB));
+      SEND_IMU_DATA_STACK_SIZE, NULL, COMMUNICATION_TASK_PRIORITY,
+      &(s_SendImuData_stack[0]), &(s_SendImuData_TCB));
 }
