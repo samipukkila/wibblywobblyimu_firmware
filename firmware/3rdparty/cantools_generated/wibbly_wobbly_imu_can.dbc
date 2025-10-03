@@ -48,6 +48,11 @@ BO_ 257 GyroscopeReadout: 7 IMU
  SG_ AngularVelocityX : 8|16@1- (6.658105914465505e-05,0.0) [-2.181728146052057|2.181661564992912] "rad/s" Vector__XXX
  SG_ Counter : 0|8@1+ (1,0) [0|0] "unitless" Vector__XXX
 
+BO_ 258 MessageDelayStatistics: 3 IMU
+ SG_ GyroAvgDelay : 16|8@1+ (5,0) [0|1275] "microseconds" Vector__XXX
+ SG_ AccelAvgDelay : 8|8@1+ (5,0) [0|1275] "microseconds" Vector__XXX
+ SG_ Counter : 0|8@1+ (1,0) [0|0] "unitless" Vector__XXX
+
 
 
 
@@ -61,6 +66,10 @@ CM_ SG_ 257 AngularVelocityZ "Gyroscope Z-axis";
 CM_ SG_ 257 AngularVelocityY "Gyroscope Y-axis";
 CM_ SG_ 257 AngularVelocityX "Gyroscope X-axis";
 CM_ SG_ 257 Counter "Signal counter";
+CM_ BO_ 258 "Statistics about the delay between IMU read and CAN message sent";
+CM_ SG_ 258 GyroAvgDelay "Average delay between IMU read and the gyroscope CAN message sent";
+CM_ SG_ 258 AccelAvgDelay "Average delay between IMU read and the accelerometer CAN message sent";
+CM_ SG_ 258 Counter "Signal counter";
 
 
 

@@ -8,6 +8,8 @@ ACCELERATION_FSR_MS2 = 2.0 * 9.81
 GYRO_MSG_ID = 0x101
 GYRO_FSR_RAD_S = 125.0 * (math.pi / 180.0)
 
+DELAY_MSG_ID = 0x102
+
 
 class MsgGenerator:
     def __init__(self):
@@ -48,7 +50,9 @@ class MsgGenerator:
         return cantools.database.Message(
             **msg_args,
             signals=self.signals,
-            length=self.last_signal_end_bit // 8,  # Convert bit length to byte length
+            length=math.ceil(
+                self.last_signal_end_bit / 8
+            ),  # Convert bit length to byte length
         )
 
 
@@ -158,6 +162,46 @@ def generate_gyro_msg(frame_id):
     return message
 
 
+def generate_msg_delay_msg(frame_id):
+    conversion = cantools.database.conversion.BaseConversion.factory(
+        scale=5, offset=0.0
+    )
+
+    message_generator = MsgGenerator()
+    message_generator.add_signal(
+        name="Counter",
+        length=8,
+        is_signed=False,
+        unit="unitless",
+        comment="Signal counter",
+    )
+    message_generator.add_signal(
+        name="AccelAvgDelay",
+        length=8,
+        is_signed=False,
+        unit="microseconds",
+        conversion=conversion,
+        comment="Average delay between IMU read and the accelerometer CAN message sent",
+    )
+    message_generator.add_signal(
+        name="GyroAvgDelay",
+        length=8,
+        is_signed=False,
+        unit="microseconds",
+        conversion=conversion,
+        comment="Average delay between IMU read and the gyroscope CAN message sent",
+    )
+
+    message = message_generator.generate_msg(
+        frame_id=frame_id,
+        name="MessageDelayStatistics",
+        comment="Statistics about the delay between IMU read and CAN message sent",
+        senders=["IMU"],
+    )
+
+    return message
+
+
 def main():
     parser = argparse.ArgumentParser(description="Create a DBC file.")
     parser.add_argument("output", help="Path to save the DBC file")
@@ -169,6 +213,7 @@ def main():
 
     db.messages.append(generate_accelerometer_msg(frame_id=ACCELERATION_MSG_ID))
     db.messages.append(generate_gyro_msg(frame_id=GYRO_MSG_ID))
+    db.messages.append(generate_msg_delay_msg(frame_id=DELAY_MSG_ID))
 
     dbc_content = db.as_dbc_string()
     with open(args.output, "w") as f:
