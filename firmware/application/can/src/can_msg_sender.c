@@ -1,19 +1,100 @@
 #include "can_msg_sender.h"
 
 #include "can_hal.h"
+#include "circular_buffer.h"
 #include "debug_markers.h"
 #include "imu_execution_analyzers.h"
+#include "return_codes.h"
 #include "wibbly_wobbly_imu_can.h"
+
+#define DELAY_AVERAGE_COUNT 500u
 
 static uint8_t s_imu_accelerometer_counter = 0u;
 static uint8_t s_imu_gyro_counter = 0u;
+static uint8_t s_imu_delay_counter = 0u;
+
+static uint32_t s_accel_delay_history[DELAY_AVERAGE_COUNT];
+static CircularBuffer_t s_accel_delay_buffer_handle =
+    CIRCULARBUFFER_INIT(s_accel_delay_history);
+
+static uint32_t s_gyro_delay_history[DELAY_AVERAGE_COUNT];
+static CircularBuffer_t s_gyro_delay_buffer_handle =
+    CIRCULARBUFFER_INIT(s_gyro_delay_history);
 
 static void CanMsgSender_ImuAccelerationSentCallback(void) {
   ExecutionAnalyzer_End(&g_imu_exec_int_2_accel_sent);
+
+  const uint32_t delay =
+      ExecutionAnalyzer_GetLastPeriodicity(&g_imu_exec_int_2_accel_sent);
+  CircularBuffer_PutBack(&s_accel_delay_buffer_handle, &delay);
 }
 static void CanMsgSender_ImuGyroSentCallback(void) {
   ExecutionAnalyzer_End(&g_imu_exec_int_2_gyro_sent);
   DebugMarkers_SetDbg1(false);
+
+  const uint32_t delay =
+      ExecutionAnalyzer_GetLastPeriodicity(&g_imu_exec_int_2_gyro_sent);
+  CircularBuffer_PutBack(&s_gyro_delay_buffer_handle, &delay);
+}
+
+static uint32_t Calc_Avg(const CircularBuffer_t *const cb) {
+  uint32_t sum = 0;
+  const uint16_t items = CircularBuffer_Size(cb);
+
+  if (items == 0) {
+    return 0;
+  }
+
+  for (uint16_t i = 0; i < items; i++) {
+    sum += ((uint32_t *)cb->buffer)[i];
+  }
+
+  return sum / items;
+}
+
+uint32_t CanMsgSender_GetAvgAccelDelay(void) {
+  return Calc_Avg(&s_accel_delay_buffer_handle);
+}
+
+uint32_t CanMsgSender_GetAvgGyroDelay(void) {
+  return Calc_Avg(&s_gyro_delay_buffer_handle);
+}
+
+uint8_t CanMsgSender_SendImuDelayData(void) {
+  const uint32_t avg_accel_delay = CanMsgSender_GetAvgAccelDelay();
+  const uint32_t avg_gyro_delay = CanMsgSender_GetAvgGyroDelay();
+
+  uint8_t imu_delay_can_buffer
+      [WIBBLY_WOBBLY_IMU_CAN_MESSAGE_DELAY_STATISTICS_LENGTH];
+  struct wibbly_wobbly_imu_can_message_delay_statistics_t delay_data;
+
+  delay_data.counter =
+      wibbly_wobbly_imu_can_message_delay_statistics_counter_encode(
+          s_imu_delay_counter);
+  delay_data.accel_avg_delay =
+      wibbly_wobbly_imu_can_message_delay_statistics_accel_avg_delay_encode(
+          avg_accel_delay);
+  delay_data.gyro_avg_delay =
+      wibbly_wobbly_imu_can_message_delay_statistics_gyro_avg_delay_encode(
+          avg_gyro_delay);
+
+  int packing_retval = wibbly_wobbly_imu_can_message_delay_statistics_pack(
+      imu_delay_can_buffer, &delay_data,
+      WIBBLY_WOBBLY_IMU_CAN_MESSAGE_DELAY_STATISTICS_LENGTH);
+
+  if (packing_retval < 0) {
+    return 1;
+  }
+
+  uint8_t retval =
+      CanHal_Send(WIBBLY_WOBBLY_IMU_CAN_MESSAGE_DELAY_STATISTICS_FRAME_ID,
+                  WIBBLY_WOBBLY_IMU_CAN_MESSAGE_DELAY_STATISTICS_LENGTH,
+                  imu_delay_can_buffer, NULL);
+  if (retval == 0) {
+    s_imu_delay_counter++;
+  }
+
+  return retval;
 }
 
 static uint8_t CanMsgSender_SendImuAcceleration(const imu_output_t *data) {

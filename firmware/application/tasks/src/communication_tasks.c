@@ -8,9 +8,13 @@
 #include "task_priorities.h"
 
 #define SEND_IMU_DATA_STACK_SIZE (configMINIMAL_STACK_SIZE * 2)
+#define SEND_IMU_DELAY_STACK_SIZE (configMINIMAL_STACK_SIZE * 2)
 
 static StaticTask_t s_SendImuData_TCB;
 static StackType_t s_SendImuData_stack[SEND_IMU_DATA_STACK_SIZE];
+
+static StaticTask_t s_SendImuDelay_TCB;
+static StackType_t s_SendImuDelay_stack[SEND_IMU_DELAY_STACK_SIZE];
 
 void CommunicationTasks_Init(void) { (void)CanHal_Init(); }
 
@@ -24,9 +28,23 @@ void CommunicationTasks_SendImuData(void *parameters) {
   }
 }
 
+void CommunicationTasks_SendImuDelay(void *parameters) {
+  (void)parameters;
+
+  while (1) {
+    (void)CanMsgSender_SendImuDelayData();
+    vTaskDelay(pdMS_TO_TICKS(1000));
+  }
+}
+
 void CommunicationTasks_CreateAndStartTasks(void) {
   (void)xTaskCreateStatic(
       CommunicationTasks_SendImuData, "CommunicationTasks_SendImuData",
-      SEND_IMU_DATA_STACK_SIZE, NULL, COMMUNICATION_TASK_PRIORITY,
+      SEND_IMU_DATA_STACK_SIZE, NULL, IMU_READOUT_SEND_TASK_PRIORITY,
       &(s_SendImuData_stack[0]), &(s_SendImuData_TCB));
+
+  (void)xTaskCreateStatic(
+      CommunicationTasks_SendImuDelay, "CommunicationTasks_SendImuDelay",
+      SEND_IMU_DELAY_STACK_SIZE, NULL, IMU_DELAY_SEND_TASK_PRIORITY,
+      &(s_SendImuDelay_stack[0]), &(s_SendImuDelay_TCB));
 }

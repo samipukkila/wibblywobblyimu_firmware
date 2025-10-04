@@ -12,4 +12,11 @@
  */
 uint8_t CanMsgSender_SendImuData(const imu_output_t *imu_data);
 
+/**
+ * @brief Send IMU delay data over CAN bus.
+ *
+ * @return uint8_t Returns 0 on success
+ */
+uint8_t CanMsgSender_SendImuDelayData(void);
+
 #endif
