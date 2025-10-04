@@ -1,13 +1,21 @@
 #!/bin/bash
 
-set -e
+
+set -euo pipefail
 
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
-pushd ${SCRIPT_DIR}/../firmware
+echo "Building firmware..."
 
+pushd "${SCRIPT_DIR}/../firmware" > /dev/null
+
+echo "Configuring CMake..."
 cmake --preset Release
+
+echo "Building firmware..."
 cmake --build build --preset Release
 
-popd
+echo "Firmware build completed successfully!"
+
+popd > /dev/null
 
