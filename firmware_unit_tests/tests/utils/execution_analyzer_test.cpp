@@ -12,11 +12,11 @@ DEFINE_FFF_GLOBALS;
 class ExecutionAnalyzerTest : public testing::Test {
  protected:
   void SetUp() override {
-    TickUs_MaxTicks_fake.return_val = 3000u;
-    TickUs_GetTicks_fake.return_val = 1000u;
+    TickUs_MicrosMax_fake.return_val = 3000u;
+    TickUs_Micros_fake.return_val = 1000u;
 
-    RESET_FAKE(TickUs_GetTicks);
-    RESET_FAKE(TickUs_MaxTicks);
+    RESET_FAKE(TickUs_Micros);
+    RESET_FAKE(TickUs_MicrosMax);
   }
 };
 
@@ -37,13 +37,13 @@ TEST(ExecutionAnalyzerTest, ImmediateTerminationResultsInZeroPeriodicity) {
 TEST(ExecutionAnalyzerTest, NormalCycleMeasuresPeriodicity) {
   // Given the analyzer is initialized
   execution_analyzer_t analyzer = EXECUTION_ANALYZER_INIT;
-  TickUs_GetTicks_fake.return_val = 1000u;
+  TickUs_Micros_fake.return_val = 1000u;
 
   // When the analyzer is started
   ExecutionAnalyzer_Begin(&analyzer);
 
   // When stopped after 50us
-  TickUs_GetTicks_fake.return_val = 1050u;
+  TickUs_Micros_fake.return_val = 1050u;
   ExecutionAnalyzer_End(&analyzer);
 
   // Then the last periodicity should reflect the elapsed time
@@ -76,12 +76,12 @@ TEST(ExecutionAnalyzerTest, EndWithoutStartReturnsError) {
 TEST(ExecutionAnalyzerTest, TimerWrapAroundHandledCorrectly) {
   // Given the timer wraps around
   execution_analyzer_t analyzer = EXECUTION_ANALYZER_INIT;
-  TickUs_MaxTicks_fake.return_val = 3000u;
+  TickUs_MicrosMax_fake.return_val = 3000u;
   analyzer.execution_start_time = 2990u;
   analyzer.cycle_started = true;
 
   // When the cycle ends after wrap-around
-  TickUs_GetTicks_fake.return_val = 10u;
+  TickUs_Micros_fake.return_val = 10u;
   ExecutionAnalyzer_End(&analyzer);
 
   // Then the periodicity should be calculated correctly

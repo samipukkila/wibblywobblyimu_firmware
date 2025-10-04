@@ -8,8 +8,8 @@
 extern "C" {
 #endif
 
-FAKE_VALUE_FUNC(uint32_t, TickUs_GetTicks);
-FAKE_VALUE_FUNC(uint32_t, TickUs_MaxTicks);
+FAKE_VALUE_FUNC(uint32_t, TickUs_Micros);
+FAKE_VALUE_FUNC(uint32_t, TickUs_MicrosMax);
 
 #ifdef __cplusplus
 }

@@ -6,12 +6,12 @@
  * @brief Get the current tick count in microseconds.
  * @return Current tick value in microseconds.
  */
-uint32_t TickUs_GetTicks(void);
+uint32_t TickUs_Micros(void);
 
 /**
  * @brief Get the maximum tick count value before overflow.
  * @return Maximum tick value supported by the tick counter.
  */
-uint32_t TickUs_MaxTicks(void);
+uint32_t TickUs_MicrosMax(void);
 
 #endif

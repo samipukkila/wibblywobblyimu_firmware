@@ -14,7 +14,7 @@ uint8_t ExecutionAnalyzer_Begin(execution_analyzer_t *analyzer) {
   }
 
   analyzer->cycle_started = true;
-  analyzer->execution_start_time = TickUs_GetTicks();
+  analyzer->execution_start_time = TickUs_Micros();
 
   return RETURN_CODE_OK;
 }
@@ -27,14 +27,14 @@ uint8_t ExecutionAnalyzer_End(execution_analyzer_t *analyzer) {
     return RETURN_CODE_ERROR;
   }
 
-  const uint32_t now = TickUs_GetTicks();
+  const uint32_t now = TickUs_Micros();
   uint32_t periodicity;
 
   if (now >= analyzer->execution_start_time) {
     periodicity = now - analyzer->execution_start_time;
   } else {
     // Timer overrun (wrap-around)
-    periodicity = (TickUs_MaxTicks() - analyzer->execution_start_time) + now;
+    periodicity = (TickUs_MicrosMax() - analyzer->execution_start_time) + now;
   }
 
   analyzer->cycle_started = false;
