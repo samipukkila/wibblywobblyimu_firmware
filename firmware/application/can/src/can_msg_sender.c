@@ -4,7 +4,7 @@
 #include "circular_buffer.h"
 #include "debug_markers.h"
 #include "imu_delay_analyzer.h"
-#include "imu_execution_analyzers.h"
+#include "profiler.h"
 #include "return_codes.h"
 #include "wibbly_wobbly_imu_can.h"
 
@@ -58,7 +58,11 @@ uint32_t CanMsgSender_GetAvgGyroDelay(void) {
   return Calc_Avg(&s_gyro_delay_buffer_handle);
 }
 
+FUNC_PROF_DECLARE(CanMsgSender_SendImuDelayData);
+
 uint8_t CanMsgSender_SendImuDelayData(void) {
+  FUNC_PROF_BEGIN(CanMsgSender_SendImuDelayData);
+
   const uint32_t avg_accel_delay = CanMsgSender_GetAvgAccelDelay();
   const uint32_t avg_gyro_delay = CanMsgSender_GetAvgGyroDelay();
 
@@ -81,6 +85,7 @@ uint8_t CanMsgSender_SendImuDelayData(void) {
       WIBBLY_WOBBLY_IMU_CAN_MESSAGE_DELAY_STATISTICS_LENGTH);
 
   if (packing_retval < 0) {
+    FUNC_PROF_END(CanMsgSender_SendImuDelayData);
     return 1;
   }
 
@@ -92,6 +97,7 @@ uint8_t CanMsgSender_SendImuDelayData(void) {
     s_imu_delay_counter++;
   }
 
+  FUNC_PROF_END(CanMsgSender_SendImuDelayData);
   return retval;
 }
 

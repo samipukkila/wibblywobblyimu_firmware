@@ -2,9 +2,9 @@
 
 #include "FreeRTOS.h"
 #include "imu_delay_analyzer.h"
-#include "imu_execution_analyzers.h"
 #include "imu_spi.h"
 #include "lsm6dsr_reg.h"
+#include "profiler.h"
 #include "queue.h"
 #include "return_codes.h"
 
@@ -135,42 +135,45 @@ static imu_output_t ImuDriver_RawDataToOutput(
   return imu_out;
 }
 
+FUNC_PROF_DECLARE(ImuDriver_WaitForData);
 imu_output_t ImuDriver_WaitForData(void) {
   uint8_t raw_data_buffer[IMU_RAW_OUTPUT_ITEM_SIZE];
 
   (void)xQueueReceive(s_imu_raw_output_queue, raw_data_buffer, portMAX_DELAY);
-  ExecutionAnalyzer_End(&g_imu_exec_int_2_decoding);
+  FUNC_PROF_BEGIN(ImuDriver_WaitForData);
 
-  ExecutionAnalyzer_Begin(&g_imu_exec_data_decoding);
   imu_output_t imu_out = ImuDriver_RawDataToOutput(raw_data_buffer);
-  ExecutionAnalyzer_End(&g_imu_exec_data_decoding);
 
+  FUNC_PROF_END(ImuDriver_WaitForData);
   return imu_out;
 }
 
+FUNC_PROF_DECLARE(ImuDriver_DataReadCallback);
 static void ImuDriver_DataReadCallback(uint8_t *data, uint16_t len) {
   if (len != IMU_RAW_OUTPUT_ITEM_SIZE) {
     return;
   }
-  ExecutionAnalyzer_Begin(&g_imu_exec_read_receive_int);
+  FUNC_PROF_BEGIN(ImuDriver_DataReadCallback);
   BaseType_t xHigherPriorityTaskWoken;
 
   (void)xQueueSendToBackFromISR(s_imu_raw_output_queue, data,
                                 &xHigherPriorityTaskWoken);
 
-  ExecutionAnalyzer_End(&g_imu_exec_read_receive_int);
+  FUNC_PROF_END(ImuDriver_DataReadCallback);
   if (xHigherPriorityTaskWoken) {
     portYIELD_FROM_ISR(pdTRUE);
   }
 }
 
+FUNC_PROF_DECLARE(ImuDriver_Int1Callback);
 static void ImuDriver_Int1Callback(void) {
-  ExecutionAnalyzer_Begin(&g_imu_exec_read_start_int);
+  FUNC_PROF_BEGIN(ImuDriver_Int1Callback);
+
   ImuDelayAnalyzer_OnImuReadout();
 
   ImuSpi_ReadDma(LSM6DSR_OUTX_L_G, 12u, ImuDriver_DataReadCallback);
 
-  ExecutionAnalyzer_End(&g_imu_exec_read_start_int);
+  FUNC_PROF_END(ImuDriver_Int1Callback);
 }
 
 static void ImuDriver_Int2Callback(void) {}

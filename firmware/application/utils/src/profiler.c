@@ -1,11 +1,11 @@
-#include "execution_analyzer.h"
+#include "profiler.h"
 
 #include <stddef.h>
 
 #include "return_codes.h"
 #include "tick_us.h"
 
-uint8_t ExecutionAnalyzer_Begin(execution_analyzer_t *analyzer) {
+uint8_t ProfilerBegin(profiler_t *analyzer) {
   if (analyzer == NULL) {
     return RETURN_CODE_ERROR;
   }
@@ -19,7 +19,7 @@ uint8_t ExecutionAnalyzer_Begin(execution_analyzer_t *analyzer) {
   return RETURN_CODE_OK;
 }
 
-uint8_t ExecutionAnalyzer_End(execution_analyzer_t *analyzer) {
+uint8_t ProfilerEnd(profiler_t *analyzer) {
   if (analyzer == NULL) {
     return RETURN_CODE_ERROR;
   }
@@ -43,7 +43,7 @@ uint8_t ExecutionAnalyzer_End(execution_analyzer_t *analyzer) {
   return RETURN_CODE_OK;
 }
 
-uint32_t ExecutionAnalyzer_GetLastPeriodicity(execution_analyzer_t *analyzer) {
+uint32_t ProfilerGetLastPeriodicity(profiler_t *analyzer) {
   if (analyzer == NULL) {
     return 0;
   }

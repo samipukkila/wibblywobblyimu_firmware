@@ -6,7 +6,6 @@
 #include "can.h"
 #include "can_tasks.h"
 #include "dma.h"
-#include "execution_analyzer.h"
 #include "gpio.h"
 #include "imu_tasks.h"
 #include "spi.h"

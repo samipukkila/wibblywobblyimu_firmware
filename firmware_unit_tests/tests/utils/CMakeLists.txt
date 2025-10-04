@@ -1,9 +1,9 @@
 add_test(
   TEST_NAME
-    execution_analyzer_test
+    profiler_test
   SRCS
-    execution_analyzer_test.cpp
-    ${FW_ROOT}/application/utils/src/execution_analyzer.c
+    profiler_test.cpp
+    ${FW_ROOT}/application/utils/src/profiler.c
   HDRS
     ${FW_ROOT}/application/utils/inc/
 )

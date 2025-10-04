@@ -2,7 +2,7 @@
 #include <gtest/gtest.h>
 
 extern "C" {
-#include "execution_analyzer.h"
+#include "profiler.h"
 #include "return_codes.h"
 #include "utils/tick_us_fake.h"
 }
@@ -22,41 +22,41 @@ class ExecutionAnalyzerTest : public testing::Test {
 
 TEST(ExecutionAnalyzerTest, ImmediateTerminationResultsInZeroPeriodicity) {
   // Given the analyzer is initialized
-  execution_analyzer_t analyzer = EXECUTION_ANALYZER_INIT;
+  profiler_t analyzer = PROFILER_INIT;
 
   // When the analyzer is started
-  ExecutionAnalyzer_Begin(&analyzer);
+  ProfilerBegin(&analyzer);
 
   // And immediately stopped
-  ExecutionAnalyzer_End(&analyzer);
+  ProfilerEnd(&analyzer);
 
   // Then the last periodicity should be zero
-  EXPECT_EQ(ExecutionAnalyzer_GetLastPeriodicity(&analyzer), 0u);
+  EXPECT_EQ(ProfilerGetLastPeriodicity(&analyzer), 0u);
 }
 
 TEST(ExecutionAnalyzerTest, NormalCycleMeasuresPeriodicity) {
   // Given the analyzer is initialized
-  execution_analyzer_t analyzer = EXECUTION_ANALYZER_INIT;
+  profiler_t analyzer = PROFILER_INIT;
   TickUs_Micros_fake.return_val = 1000u;
 
   // When the analyzer is started
-  ExecutionAnalyzer_Begin(&analyzer);
+  ProfilerBegin(&analyzer);
 
   // When stopped after 50us
   TickUs_Micros_fake.return_val = 1050u;
-  ExecutionAnalyzer_End(&analyzer);
+  ProfilerEnd(&analyzer);
 
   // Then the last periodicity should reflect the elapsed time
-  EXPECT_EQ(ExecutionAnalyzer_GetLastPeriodicity(&analyzer), 50u);
+  EXPECT_EQ(ProfilerGetLastPeriodicity(&analyzer), 50u);
 }
 
 TEST(ExecutionAnalyzerTest, DoubleStartReturnsError) {
   // Given the analyzer is started
-  execution_analyzer_t analyzer = EXECUTION_ANALYZER_INIT;
-  ExecutionAnalyzer_Begin(&analyzer);
+  profiler_t analyzer = PROFILER_INIT;
+  ProfilerBegin(&analyzer);
 
   // When started again without ending
-  uint8_t result = ExecutionAnalyzer_Begin(&analyzer);
+  uint8_t result = ProfilerBegin(&analyzer);
 
   // Then it should return error
   EXPECT_EQ(result, RETURN_CODE_ERROR);
@@ -64,10 +64,10 @@ TEST(ExecutionAnalyzerTest, DoubleStartReturnsError) {
 
 TEST(ExecutionAnalyzerTest, EndWithoutStartReturnsError) {
   // Given the analyzer is initialized
-  execution_analyzer_t analyzer = EXECUTION_ANALYZER_INIT;
+  profiler_t analyzer = PROFILER_INIT;
 
   // When ended without being started
-  uint8_t result = ExecutionAnalyzer_End(&analyzer);
+  uint8_t result = ProfilerEnd(&analyzer);
 
   // Then it should return error
   EXPECT_EQ(result, RETURN_CODE_ERROR);
@@ -75,26 +75,26 @@ TEST(ExecutionAnalyzerTest, EndWithoutStartReturnsError) {
 
 TEST(ExecutionAnalyzerTest, TimerWrapAroundHandledCorrectly) {
   // Given the timer wraps around
-  execution_analyzer_t analyzer = EXECUTION_ANALYZER_INIT;
+  profiler_t analyzer = PROFILER_INIT;
   TickUs_MicrosMax_fake.return_val = 3000u;
   analyzer.execution_start_time = 2990u;
   analyzer.cycle_started = true;
 
   // When the cycle ends after wrap-around
   TickUs_Micros_fake.return_val = 10u;
-  ExecutionAnalyzer_End(&analyzer);
+  ProfilerEnd(&analyzer);
 
   // Then the periodicity should be calculated correctly
-  EXPECT_EQ(ExecutionAnalyzer_GetLastPeriodicity(&analyzer), 20u);
+  EXPECT_EQ(ProfilerGetLastPeriodicity(&analyzer), 20u);
 }
 
 TEST(ExecutionAnalyzerTest, NullPointerReturnsErrorOrZero) {
   // Given a NULL pointer
 
   // When any API is called
-  uint8_t begin_result = ExecutionAnalyzer_Begin(NULL);
-  uint8_t end_result = ExecutionAnalyzer_End(NULL);
-  uint32_t periodicity = ExecutionAnalyzer_GetLastPeriodicity(NULL);
+  uint8_t begin_result = ProfilerBegin(NULL);
+  uint8_t end_result = ProfilerEnd(NULL);
+  uint32_t periodicity = ProfilerGetLastPeriodicity(NULL);
 
   // Then it should return error or zero
   EXPECT_EQ(begin_result, RETURN_CODE_ERROR);
