@@ -14,4 +14,14 @@ uint32_t TickUs_Micros(void);
  */
 uint32_t TickUs_MicrosMax(void);
 
+/**
+ * @brief   Calculate the difference between two tick counts, accounting for
+ * overflow.
+ *
+ * @param new_tick later time
+ * @param old_tick earlier time
+ * @return uint32_t difference in microseconds between new_tick and old_tick
+ */
+uint32_t TickUs_MicrosDiff(uint32_t new_tick, uint32_t old_tick);
+
 #endif

@@ -1,7 +1,7 @@
 #include "imu_driver.h"
 
 #include "FreeRTOS.h"
-#include "debug_markers.h"
+#include "imu_delay_analyzer.h"
 #include "imu_execution_analyzers.h"
 #include "imu_spi.h"
 #include "lsm6dsr_reg.h"
@@ -166,10 +166,7 @@ static void ImuDriver_DataReadCallback(uint8_t *data, uint16_t len) {
 
 static void ImuDriver_Int1Callback(void) {
   ExecutionAnalyzer_Begin(&g_imu_exec_read_start_int);
-  ExecutionAnalyzer_Begin(&g_imu_exec_int_2_decoding);
-  ExecutionAnalyzer_Begin(&g_imu_exec_int_2_accel_sent);
-  ExecutionAnalyzer_Begin(&g_imu_exec_int_2_gyro_sent);
-  DebugMarkers_SetDbg1(true);
+  ImuDelayAnalyzer_OnImuReadout();
 
   ImuSpi_ReadDma(LSM6DSR_OUTX_L_G, 12u, ImuDriver_DataReadCallback);
 

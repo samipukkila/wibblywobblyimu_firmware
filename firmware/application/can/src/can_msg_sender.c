@@ -3,6 +3,7 @@
 #include "can_hal.h"
 #include "circular_buffer.h"
 #include "debug_markers.h"
+#include "imu_delay_analyzer.h"
 #include "imu_execution_analyzers.h"
 #include "return_codes.h"
 #include "wibbly_wobbly_imu_can.h"
@@ -22,18 +23,15 @@ static CircularBuffer_t s_gyro_delay_buffer_handle =
     CIRCULARBUFFER_INIT(s_gyro_delay_history);
 
 static void CanMsgSender_ImuAccelerationSentCallback(void) {
-  ExecutionAnalyzer_End(&g_imu_exec_int_2_accel_sent);
+  ImuDelayAnalyzer_OnImuAccelSent();
 
-  const uint32_t delay =
-      ExecutionAnalyzer_GetLastPeriodicity(&g_imu_exec_int_2_accel_sent);
+  const uint32_t delay = ImuDelayAnalyzer_GetAccelDelay();
   CircularBuffer_PutBack(&s_accel_delay_buffer_handle, &delay);
 }
 static void CanMsgSender_ImuGyroSentCallback(void) {
-  ExecutionAnalyzer_End(&g_imu_exec_int_2_gyro_sent);
-  DebugMarkers_SetDbg1(false);
+  ImuDelayAnalyzer_OnImuGyroSent();
 
-  const uint32_t delay =
-      ExecutionAnalyzer_GetLastPeriodicity(&g_imu_exec_int_2_gyro_sent);
+  const uint32_t delay = ImuDelayAnalyzer_GetGyroDelay();
   CircularBuffer_PutBack(&s_gyro_delay_buffer_handle, &delay);
 }
 
