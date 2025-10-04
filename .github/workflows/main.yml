@@ -12,6 +12,8 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+      with:
+        submodules: "recursive"
 
     - name: Set up the build tools
       run: docker build --tag wibblywobblyimu-firmware-development ./images/development
@@ -30,6 +32,8 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+      with:
+        submodules: "recursive"
 
     - name: Set up the testing tools
       run: docker build --tag wibblywobblyimu-firmware-development ./images/development
@@ -48,6 +52,8 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+      with:
+        submodules: "recursive"
 
     - name: Set up the tools
       run: docker build --tag wibblywobblyimu-firmware-development ./images/development
