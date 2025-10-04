@@ -17,7 +17,7 @@ jobs:
       run: docker build --tag wibblywobblyimu-firmware-builder ./images/build
 
     - name: Build
-      run: docker run --rm --volume $PWD:/workspace --user $(id -u):$(id -g) wibblywobblyimu-firmware-builder ./ci_scripts/build_job.bash
+      run: docker run --rm --volume $PWD:/workspace --user $(id -u):$(id -g) wibblywobblyimu-firmware-builder python ./ci_scripts/build_job.py
 
     - uses: actions/upload-artifact@v4
       with:
@@ -35,7 +35,7 @@ jobs:
       run: docker build --tag wibblywobblyimu-firmware-tester ./images/test
 
     - name: Test
-      run: docker run --rm --volume $PWD:/workspace --user $(id -u):$(id -g) wibblywobblyimu-firmware-tester ./ci_scripts/test_job.bash
+      run: docker run --rm --volume $PWD:/workspace --user $(id -u):$(id -g) wibblywobblyimu-firmware-tester python ./ci_scripts/test_job.py
 
     - uses: actions/upload-artifact@v4
       with:
@@ -53,11 +53,11 @@ jobs:
       run: docker build --tag wibblywobblyimu-analyzer ./images/analysis
 
     - name: Test code formatting
-      run: docker run --rm --volume $PWD:/workspace --user $(id -u):$(id -g) wibblywobblyimu-analyzer ./ci_scripts/enforce_formatting.bash
+      run: docker run --rm --volume $PWD:/workspace --user $(id -u):$(id -g) wibblywobblyimu-analyzer python ./ci_scripts/enforce_formatting.py
 
     - name: Generate documentation
       if: always()
-      run: docker run --rm --volume $PWD:/workspace --user $(id -u):$(id -g) wibblywobblyimu-analyzer ./ci_scripts/generate_documentation.bash
+      run: docker run --rm --volume $PWD:/workspace --user $(id -u):$(id -g) wibblywobblyimu-analyzer python ./ci_scripts/generate_documentation.py
 
     - uses: actions/upload-artifact@v4
       with:

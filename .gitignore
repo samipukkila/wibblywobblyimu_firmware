@@ -10,3 +10,6 @@ firmware_unit_tests/Testing/
 doxygen_output/
 
 .venv
+
+__pycache__/
+*.pyc
