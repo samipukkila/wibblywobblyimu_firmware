@@ -3,11 +3,17 @@ FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install --no-install-recommends -y \
+    python3 \
     cmake \
     gcc-arm-none-eabi \
     libnewlib-arm-none-eabi \
     ninja-build \
     git \
+    clang-format \
+    doxygen \
+    graphviz \
+    gcc \
+    g++ \
     && rm -rf /var/lib/apt/lists/* \
     && apt-get clean
 
@@ -17,8 +23,5 @@ WORKDIR /workspace
 
 USER builduser
 
-ENV PATH="/usr/bin:${PATH}"
-ENV CC="arm-none-eabi-gcc"
-ENV CXX="arm-none-eabi-g++"
 
-RUN arm-none-eabi-gcc --version
+RUN arm-none-eabi-gcc --version && cmake --version && python3 --version && gcc --version

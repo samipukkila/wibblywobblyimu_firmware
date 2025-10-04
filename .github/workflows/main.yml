@@ -14,10 +14,10 @@ jobs:
     - uses: actions/checkout@v4
 
     - name: Set up the build tools
-      run: docker build --tag wibblywobblyimu-firmware-builder ./images/build
+      run: docker build --tag wibblywobblyimu-firmware-development ./images/development
 
     - name: Build
-      run: docker run --rm --volume $PWD:/workspace --user $(id -u):$(id -g) wibblywobblyimu-firmware-builder python ./ci_scripts/build_job.py
+      run: docker run --rm --volume $PWD:/workspace --user $(id -u):$(id -g) wibblywobblyimu-firmware-development python3 ./ci_scripts/build_job.py
 
     - uses: actions/upload-artifact@v4
       with:
@@ -32,10 +32,10 @@ jobs:
     - uses: actions/checkout@v4
 
     - name: Set up the testing tools
-      run: docker build --tag wibblywobblyimu-firmware-tester ./images/test
+      run: docker build --tag wibblywobblyimu-firmware-development ./images/development
 
     - name: Test
-      run: docker run --rm --volume $PWD:/workspace --user $(id -u):$(id -g) wibblywobblyimu-firmware-tester python ./ci_scripts/test_job.py
+      run: docker run --rm --volume $PWD:/workspace --user $(id -u):$(id -g) wibblywobblyimu-firmware-development python3 ./ci_scripts/test_job.py
 
     - uses: actions/upload-artifact@v4
       with:
@@ -50,14 +50,14 @@ jobs:
     - uses: actions/checkout@v4
 
     - name: Set up the tools
-      run: docker build --tag wibblywobblyimu-analyzer ./images/analysis
+      run: docker build --tag wibblywobblyimu-firmware-development ./images/development
 
     - name: Test code formatting
-      run: docker run --rm --volume $PWD:/workspace --user $(id -u):$(id -g) wibblywobblyimu-analyzer python ./ci_scripts/enforce_formatting.py
+      run: docker run --rm --volume $PWD:/workspace --user $(id -u):$(id -g) wibblywobblyimu-firmware-development python3 ./ci_scripts/enforce_formatting.py
 
     - name: Generate documentation
       if: always()
-      run: docker run --rm --volume $PWD:/workspace --user $(id -u):$(id -g) wibblywobblyimu-analyzer python ./ci_scripts/generate_documentation.py
+      run: docker run --rm --volume $PWD:/workspace --user $(id -u):$(id -g) wibblywobblyimu-firmware-development python3 ./ci_scripts/generate_documentation.py
 
     - uses: actions/upload-artifact@v4
       with:
