@@ -21,6 +21,10 @@ static StackType_t InitTask_stack[configMINIMAL_STACK_SIZE];
 void InitTask(void *parameters) {
   (void)parameters;
 
+  __HAL_DBGMCU_FREEZE_TIM1();
+  __HAL_DBGMCU_FREEZE_TIM2();
+  __HAL_DBGMCU_FREEZE_TIM3();
+
   StatusLedTasks_Init();
   ImuTasks_Init();
   CommunicationTasks_Init();
