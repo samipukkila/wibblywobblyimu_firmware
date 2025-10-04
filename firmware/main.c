@@ -4,7 +4,7 @@
 #include <task.h>
 
 #include "can.h"
-#include "communication_tasks.h"
+#include "can_tasks.h"
 #include "dma.h"
 #include "execution_analyzer.h"
 #include "gpio.h"
@@ -27,10 +27,10 @@ void InitTask(void *parameters) {
 
   StatusLedTasks_Init();
   ImuTasks_Init();
-  CommunicationTasks_Init();
+  CanTasks_Init();
 
   ImuTasks_CreateAndStartTasks();
-  CommunicationTasks_CreateAndStartTasks();
+  CanTasks_CreateAndStartTasks();
   StatusLedTasks_CreateAndStartTasks();
 
   vTaskDelete(NULL);

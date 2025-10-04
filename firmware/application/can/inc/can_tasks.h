@@ -1,12 +1,12 @@
-#ifndef COMMUNICATION_TASKS_H_
-#define COMMUNICATION_TASKS_H_
+#ifndef CAN_TASKS_H_
+#define CAN_TASKS_H_
 
 /**
  * @brief Initialize communication hardware and related peripherals.
  *
  * This function must be called before starting the communication tasks.
  */
-void CommunicationTasks_Init(void);
+void CanTasks_Init(void);
 
 /**
  * @brief Create and start all communication-related tasks.
@@ -14,6 +14,6 @@ void CommunicationTasks_Init(void);
  * This function creates and starts the tasks responsible for sending IMU data
  * over CAN.
  */
-void CommunicationTasks_CreateAndStartTasks(void);
+void CanTasks_CreateAndStartTasks(void);
 
 #endif
