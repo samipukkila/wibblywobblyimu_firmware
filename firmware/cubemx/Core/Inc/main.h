@@ -57,8 +57,6 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-#define dbg2_Pin GPIO_PIN_2
-#define dbg2_GPIO_Port GPIOC
 #define imu_cs_Pin GPIO_PIN_4
 #define imu_cs_GPIO_Port GPIOA
 #define imu_int1_Pin GPIO_PIN_5
@@ -69,10 +67,12 @@ void Error_Handler(void);
 #define imu_int2_EXTI_IRQn EXTI0_IRQn
 #define led_Pin GPIO_PIN_6
 #define led_GPIO_Port GPIOC
-#define dbg3_Pin GPIO_PIN_10
-#define dbg3_GPIO_Port GPIOA
 #define dbg1_Pin GPIO_PIN_10
 #define dbg1_GPIO_Port GPIOC
+#define dbg2_Pin GPIO_PIN_12
+#define dbg2_GPIO_Port GPIOC
+#define dbg3_Pin GPIO_PIN_6
+#define dbg3_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 
