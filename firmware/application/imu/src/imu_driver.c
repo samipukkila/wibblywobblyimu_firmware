@@ -96,12 +96,33 @@ uint8_t ImuDriver_Config(void) {
   return RETURN_CODE_OK;
 }
 
+static float fclamp(float value, float min, float max) {
+  if (value < min) {
+    return min;
+  }
+  if (value > max) {
+    return max;
+  }
+
+  return value;
+}
+
 float ImuDriver_RawAccelToMs2(int16_t input) {
-  return lsm6dsr_from_fs2g_to_mg(input) / 1000.0f * G_IN_MS2;
+  const float converted_value = lsm6dsr_from_fs2g_to_mg(input);
+
+  // https://community.st.com/t5/mems-sensors/lsm6dsr-gyro-sensor-angular-rate-sensitvity-and-calculation/td-p/81508
+  const float clamped_value = fclamp(converted_value, -2000.0f, 2000.0f);
+
+  return clamped_value / 1000.0f * G_IN_MS2;
 }
 
 float ImuDriver_RawGyroToRadPerSec(int16_t input) {
-  return lsm6dsr_from_fs125dps_to_mdps(input) / 1000.0f * DEG_IN_RAD;
+  const float converted_value = lsm6dsr_from_fs125dps_to_mdps(input);
+
+  // https://community.st.com/t5/mems-sensors/lsm6dsr-gyro-sensor-angular-rate-sensitvity-and-calculation/td-p/81508
+  const float clamped_value = fclamp(converted_value, -125000.0f, 125000.0f);
+
+  return clamped_value / 1000.0f * DEG_IN_RAD;
 }
 
 static inline int16_t ImuDriver_DecodeInt16(uint8_t lsb, int8_t msb) {
