@@ -4,12 +4,11 @@
 #include <task.h>
 
 #include "can.h"
-#include "can_tasks.h"
 #include "dma.h"
+#include "freertosgen_signals.h"
+#include "freertosgen_tasks.h"
 #include "gpio.h"
-#include "imu_tasks.h"
 #include "spi.h"
-#include "status_led_tasks.h"
 #include "tim.h"
 
 void SystemClock_Config(void);
@@ -24,13 +23,8 @@ void InitTask(void *parameters) {
   __HAL_DBGMCU_FREEZE_TIM2();
   __HAL_DBGMCU_FREEZE_TIM3();
 
-  StatusLedTasks_Init();
-  ImuTasks_Init();
-  CanTasks_Init();
-
-  ImuTasks_CreateAndStartTasks();
-  CanTasks_CreateAndStartTasks();
-  StatusLedTasks_CreateAndStartTasks();
+  FreertosSignalling_Init();
+  CreateInitStartTasks();
 
   vTaskDelete(NULL);
 }

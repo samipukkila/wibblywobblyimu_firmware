@@ -22,6 +22,7 @@ add_executable(${CMAKE_PROJECT_NAME})
 add_subdirectory(cubemx/cmake/stm32cubemx)
 add_subdirectory(freertos_integration)
 add_subdirectory(3rdparty)
+add_subdirectory(base)
 add_subdirectory(application)
 add_subdirectory(hal)
 
@@ -36,12 +37,19 @@ target_link_libraries(wibblywobblyimu_application
     lsm6dsr_driver
     wibblywobblyimu_hal
     wibblywobblyimu_cantools_generated
+    wibblywobblyimu_base
 )
+
+target_link_libraries(wibblywobblyimu_base
+    freertos_kernel
+    wibblywobblyimu_application
+)
+
 
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     main.c
 )
 
 target_link_libraries(${CMAKE_PROJECT_NAME}
-    wibblywobblyimu_application
+    wibblywobblyimu_base
 )

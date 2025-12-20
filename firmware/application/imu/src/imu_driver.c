@@ -1,24 +1,16 @@
 #include "imu_driver.h"
 
 #include "FreeRTOS.h"
-#include "imu_delay_analyzer.h"
 #include "imu_spi.h"
 #include "lsm6dsr_reg.h"
 #include "profiler.h"
 #include "queue.h"
 #include "return_codes.h"
+#include "signal_types.h"
 
 #define BOOT_TIME_MS (10u)
 #define DEG_IN_RAD (0.0174532925f)
 #define G_IN_MS2 (9.80665f)
-
-#define IMU_RAW_OUTPUT_QUEUE_LENGTH 1u
-#define IMU_RAW_OUTPUT_ITEM_SIZE 12u
-
-static QueueHandle_t s_imu_raw_output_queue;
-static StaticQueue_t s_imu_raw_output_queue_data;
-uint8_t s_imu_raw_output_queue_storage[IMU_RAW_OUTPUT_QUEUE_LENGTH *
-                                       IMU_RAW_OUTPUT_ITEM_SIZE];
 
 static const stmdev_ctx_t s_imu_ctx = {
     .write_reg = ImuSpi_WriteSync,
@@ -130,17 +122,16 @@ static inline int16_t ImuDriver_DecodeInt16(uint8_t lsb, int8_t msb) {
   return converted_value;
 }
 
-static imu_output_t ImuDriver_RawDataToOutput(
-    const uint8_t raw_data[IMU_RAW_OUTPUT_ITEM_SIZE]) {
-  int16_t angular_velocity_x = ImuDriver_DecodeInt16(raw_data[0], raw_data[1]);
-  int16_t angular_velocity_y = ImuDriver_DecodeInt16(raw_data[2], raw_data[3]);
-  int16_t angular_velocity_z = ImuDriver_DecodeInt16(raw_data[4], raw_data[5]);
+imu_float_t ImuDriver_RawDataToOutput(const imu_raw_t raw) {
+  int16_t angular_velocity_x = ImuDriver_DecodeInt16(raw.data[0], raw.data[1]);
+  int16_t angular_velocity_y = ImuDriver_DecodeInt16(raw.data[2], raw.data[3]);
+  int16_t angular_velocity_z = ImuDriver_DecodeInt16(raw.data[4], raw.data[5]);
 
-  int16_t acceleration_x = ImuDriver_DecodeInt16(raw_data[6], raw_data[7]);
-  int16_t acceleration_y = ImuDriver_DecodeInt16(raw_data[8], raw_data[9]);
-  int16_t acceleration_z = ImuDriver_DecodeInt16(raw_data[10], raw_data[11]);
+  int16_t acceleration_x = ImuDriver_DecodeInt16(raw.data[6], raw.data[7]);
+  int16_t acceleration_y = ImuDriver_DecodeInt16(raw.data[8], raw.data[9]);
+  int16_t acceleration_z = ImuDriver_DecodeInt16(raw.data[10], raw.data[11]);
 
-  imu_output_t imu_out = {
+  imu_float_t imu_out = {
       .angular_velocity =
           {
               ImuDriver_RawGyroToRadPerSec(angular_velocity_x),
@@ -156,61 +147,7 @@ static imu_output_t ImuDriver_RawDataToOutput(
   return imu_out;
 }
 
-FUNC_PROF_DECLARE(ImuDriver_WaitForData);
-imu_output_t ImuDriver_WaitForData(void) {
-  uint8_t raw_data_buffer[IMU_RAW_OUTPUT_ITEM_SIZE];
-
-  (void)xQueueReceive(s_imu_raw_output_queue, raw_data_buffer, portMAX_DELAY);
-  FUNC_PROF_BEGIN(ImuDriver_WaitForData);
-
-  imu_output_t imu_out = ImuDriver_RawDataToOutput(raw_data_buffer);
-
-  FUNC_PROF_END(ImuDriver_WaitForData);
-  return imu_out;
-}
-
-FUNC_PROF_DECLARE(ImuDriver_DataReadCallback);
-static void ImuDriver_DataReadCallback(uint8_t *data, uint16_t len) {
-  if (len != IMU_RAW_OUTPUT_ITEM_SIZE) {
-    return;
-  }
-  FUNC_PROF_BEGIN(ImuDriver_DataReadCallback);
-  BaseType_t xHigherPriorityTaskWoken;
-
-  (void)xQueueSendToBackFromISR(s_imu_raw_output_queue, data,
-                                &xHigherPriorityTaskWoken);
-
-  FUNC_PROF_END(ImuDriver_DataReadCallback);
-  if (xHigherPriorityTaskWoken) {
-    portYIELD_FROM_ISR(pdTRUE);
-  }
-}
-
-FUNC_PROF_DECLARE(ImuDriver_Int1Callback);
-static void ImuDriver_Int1Callback(void) {
-  FUNC_PROF_BEGIN(ImuDriver_Int1Callback);
-
-  ImuDelayAnalyzer_OnImuReadout();
-
-  ImuSpi_ReadDma(LSM6DSR_OUTX_L_G, 12u, ImuDriver_DataReadCallback);
-
-  FUNC_PROF_END(ImuDriver_Int1Callback);
-}
-
-static void ImuDriver_Int2Callback(void) {}
-
 uint8_t ImuDriver_Init(void) {
-  s_imu_raw_output_queue = xQueueCreateStatic(
-      IMU_RAW_OUTPUT_QUEUE_LENGTH, IMU_RAW_OUTPUT_ITEM_SIZE,
-      s_imu_raw_output_queue_storage, &s_imu_raw_output_queue_data);
-
-  if (s_imu_raw_output_queue == NULL) {
-    return RETURN_CODE_ERROR;
-  }
-
-  ImuSpi_SetInt1Callback(ImuDriver_Int1Callback);
-  ImuSpi_SetInt2Callback(ImuDriver_Int2Callback);
-
   s_imu_ctx.mdelay(BOOT_TIME_MS);
   const uint8_t retval = ImuDriver_Config();
 

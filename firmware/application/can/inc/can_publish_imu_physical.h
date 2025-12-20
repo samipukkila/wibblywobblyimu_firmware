@@ -1,0 +1,4 @@
+#ifndef CAN_PUBLISH_IMU_PHYSICAL_H_
+#define CAN_PUBLISH_IMU_PHYSICAL_H_
+
+#endif
