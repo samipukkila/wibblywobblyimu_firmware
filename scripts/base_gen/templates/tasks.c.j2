@@ -1,0 +1,32 @@
+#include "FreeRTOS.h"
+#include "task.h"
+
+#include "freertosgen_tasks.h"
+
+{% for t in tasks %}
+TaskHandle_t g_{{ t.name }}_handle;
+StaticTask_t g_{{ t.name }}_task_buffer;
+StackType_t g_{{ t.name }}_stack[{{ t.stack }}];
+
+{% endfor %}
+
+{% for t in tasks %}
+void {{ t.name }}(void *parameters);
+void {{ t.name }}_Init(void);
+static void {{ t.name }}_Create(void)
+{
+  g_{{ t.name }}_handle = xTaskCreateStatic({{ t.name }}, "{{ t.name }}", {{ t.stack }}, NULL, {{ t.priority }}, g_{{ t.name }}_stack, &g_{{ t.name }}_task_buffer);
+}
+
+{% endfor %}
+
+void CreateInitStartTasks(void)
+{
+{% for t in tasks %}
+    {{ t.name }}_Init();
+{% endfor %}
+
+{% for t in tasks %}
+    {{ t.name }}_Create();
+{% endfor %}
+}

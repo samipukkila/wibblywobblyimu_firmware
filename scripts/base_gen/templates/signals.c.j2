@@ -1,0 +1,21 @@
+#include "freertosgen_signals.h"
+
+{% for header in model.signal_type_headers %}
+#include "{{header.name}}"
+{% endfor %}
+
+{% for s in model.signals.values() %}
+QueueHandle_t g_{{s.name}}_queue;
+StaticQueue_t g_{{s.name}}_instace;
+uint8_t g_{{s.name}}_data[1 * sizeof({{s.type}})];
+
+{% endfor %}
+
+void FreertosSignalling_Init(void)
+{
+{% for s in model.signals.values() %}
+  g_{{s.name}}_queue = xQueueCreateStatic(1, sizeof({{s.type}}), g_{{s.name}}_data, &g_{{s.name}}_instace);
+{% endfor %}
+}
+
+
