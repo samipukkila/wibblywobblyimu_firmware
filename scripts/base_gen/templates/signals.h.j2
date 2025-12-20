@@ -1,0 +1,16 @@
+#pragma once
+#include "FreeRTOS.h"
+#include "queue.h"
+
+/**
+ * @brief Initialize all generated FreeRTOS signal queues.
+ * @return void
+ *
+ * Must be called prior to using any generated signal accessors.
+ */
+void FreertosSignalling_Init(void);
+
+{% for s in model.signals.values() %}
+/** @brief Queue handle for signal {{s.name}} */
+extern QueueHandle_t g_{{s.name}}_queue;
+{% endfor %}

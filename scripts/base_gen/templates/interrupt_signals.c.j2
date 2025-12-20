@@ -1,0 +1,45 @@
+#include "freertosgen_signals.h"
+#include "{{interrupt.name}}_signals.h"
+
+{% for s in readable_signals %}
+bool {{interrupt.name}}_{{s.name}}_peek({{s.type}}* out_value)
+{
+  BaseType_t retval = xQueuePeekFromISR(g_{{s.name}}_queue, out_value);
+
+  return pdPASS == retval;
+}
+bool {{interrupt.name}}_{{s.name}}_pop({{s.type}}* out_value, bool* high_prio_task_woken)
+{
+  BaseType_t xHigherPriorityTaskWoken;
+  BaseType_t retval = xQueueReceiveFromISR(g_{{s.name}}_queue, out_value, &xHigherPriorityTaskWoken);
+  if (NULL != high_prio_task_woken) {
+    *high_prio_task_woken = (pdTRUE == xHigherPriorityTaskWoken);
+  }
+
+  return pdPASS == retval;
+}
+
+{% endfor %}
+
+{% for s in writeable_signals %}
+bool {{interrupt.name}}_{{s.name}}_write({{s.type}} value, bool* high_prio_task_woken)
+{
+  BaseType_t xHigherPriorityTaskWoken;
+  BaseType_t retval = xQueueSendFromISR(g_{{s.name}}_queue, &value, &xHigherPriorityTaskWoken);
+  if (NULL != high_prio_task_woken) {
+    *high_prio_task_woken = (pdTRUE == xHigherPriorityTaskWoken);
+  }
+
+  return pdPASS == retval;
+}
+void {{interrupt.name}}_{{s.name}}_write_force({{s.type}} value, bool* high_prio_task_woken)
+{
+  BaseType_t xHigherPriorityTaskWoken;
+  (void)xQueueOverwriteFromISR(g_{{s.name}}_queue, &value, &xHigherPriorityTaskWoken);
+  if (NULL != high_prio_task_woken) {
+    *high_prio_task_woken = (pdTRUE == xHigherPriorityTaskWoken);
+  }
+}
+
+{% endfor %}
+

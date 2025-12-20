@@ -1,0 +1,46 @@
+#include "freertosgen_signals.h"
+#include "{{task.name}}_signals.h"
+
+{% for s in readable_signals %}
+bool {{task.name}}_{{s.name}}_peek_block({{s.type}}* out_value)
+{
+  BaseType_t retval = xQueuePeek(g_{{s.name}}_queue, out_value, portMAX_DELAY);
+  return pdPASS == retval;
+}
+bool {{task.name}}_{{s.name}}_peek_timeout({{s.type}}* out_value, uint32_t timeout_ms)
+{
+  BaseType_t retval = xQueuePeek(g_{{s.name}}_queue, out_value, pdMS_TO_TICKS(timeout_ms));
+  return pdPASS == retval;
+}
+bool {{task.name}}_{{s.name}}_pop_block({{s.type}}* out_value)
+{
+  BaseType_t retval = xQueueReceive(g_{{s.name}}_queue, out_value, portMAX_DELAY);
+  return pdPASS == retval;
+}
+bool {{task.name}}_{{s.name}}_pop_timeout({{s.type}}* out_value, uint32_t timeout_ms)
+{
+  BaseType_t retval = xQueueReceive(g_{{s.name}}_queue, out_value, pdMS_TO_TICKS(timeout_ms));
+  return pdPASS == retval;
+}
+
+{% endfor %}
+
+{% for s in writeable_signals %}
+bool {{task.name}}_{{s.name}}_write_block({{s.type}} value)
+{
+  BaseType_t retval = xQueueSend(g_{{s.name}}_queue, &value, portMAX_DELAY);
+  return pdPASS == retval;
+}
+bool {{task.name}}_{{s.name}}_write_timeout({{s.type}} value, uint32_t timeout_ms)
+{
+  BaseType_t retval = xQueueSend(g_{{s.name}}_queue, &value, pdMS_TO_TICKS(timeout_ms));
+  return pdPASS == retval;
+}
+bool {{task.name}}_{{s.name}}_write_force({{s.type}} value)
+{
+  BaseType_t retval = xQueueOverwrite(g_{{s.name}}_queue, &value);
+  return pdPASS == retval;
+}
+
+{% endfor %}
+

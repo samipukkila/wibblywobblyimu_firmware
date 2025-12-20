@@ -1,0 +1,61 @@
+#pragma once
+#include "FreeRTOS.h"
+#include "queue.h"
+#include "stdbool.h"
+
+{% for header in model.signal_type_headers %}
+#include "{{header.name}}"
+{% endfor %}
+
+{% for s in readable_signals %}
+/**
+ * @brief Peek the latest value of signal {{s.name}} (blocking).
+ * @param[out] out_value Destination to receive the popped/peeked value.
+ * @return true if a value was available and copied, false otherwise.
+ */
+bool {{task.name}}_{{s.name}}_peek_block({{s.type}}* out_value);
+/**
+ * @brief Peek the latest value of signal {{s.name}} with timeout.
+ * @param[out] out_value Destination to receive the value.
+ * @param timeout_ms Timeout in milliseconds to wait for a value.
+ * @return true if a value was available within timeout, false otherwise.
+ */
+bool {{task.name}}_{{s.name}}_peek_timeout({{s.type}}* out_value, uint32_t timeout_ms);
+/**
+ * @brief Read and remove the latest value of signal {{s.name}} (blocking).
+ * @param[out] out_value Destination to receive the popped value.
+ * @return true if a value was received, false otherwise.
+ */
+bool {{task.name}}_{{s.name}}_pop_block({{s.type}}* out_value);
+/**
+ * @brief Read and remove the latest value of signal {{s.name}} with timeout.
+ * @param[out] out_value Destination to receive the popped value.
+ * @param timeout_ms Timeout in milliseconds to wait for a value.
+ * @return true if a value was received within timeout, false otherwise.
+ */
+bool {{task.name}}_{{s.name}}_pop_timeout({{s.type}}* out_value, uint32_t timeout_ms);
+
+{% endfor %}
+
+{% for s in writeable_signals %}
+/**
+ * @brief Write a value to signal {{s.name}} (blocking).
+ * @param value Value to write.
+ * @return true if the value was enqueued/copied, false otherwise.
+ */
+bool {{task.name}}_{{s.name}}_write_block({{s.type}} value);
+/**
+ * @brief Write a value to signal {{s.name}} with timeout.
+ * @param value Value to write.
+ * @param timeout_ms Timeout in milliseconds to wait.
+ * @return true if the value was enqueued within timeout, false otherwise.
+ */
+bool {{task.name}}_{{s.name}}_write_timeout({{s.type}} value, uint32_t timeout_ms);
+/**
+ * @brief Force-write a value to signal {{s.name}} (overwrite).
+ * @param value Value to write.
+ * @return true if the operation succeeded.
+ */
+bool {{task.name}}_{{s.name}}_write_force({{s.type}} value);
+
+{% endfor %}
