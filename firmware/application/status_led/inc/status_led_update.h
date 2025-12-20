@@ -6,12 +6,6 @@
  * @brief Initialize status LED hardware and related peripherals.
  *
  */
-void StatusLedTasks_Init(void);
-
-/**
- * @brief Create and start all status led related tasks.
- *
- */
-void StatusLedTasks_CreateAndStartTasks(void);
+void StatusLedUpdate_Init(void);
 
 #endif

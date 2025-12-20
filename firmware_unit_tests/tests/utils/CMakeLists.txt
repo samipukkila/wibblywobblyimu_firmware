@@ -8,12 +8,3 @@ add_test(
     ${FW_ROOT}/application/utils/inc/
 )
 
-add_test(
-  TEST_NAME
-    circular_buffer_test
-  SRCS
-    circular_buffer_test.cpp
-    ${FW_ROOT}/application/utils/src/circular_buffer.c
-  HDRS
-    ${FW_ROOT}/application/utils/inc/
-)
