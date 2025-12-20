@@ -9,6 +9,8 @@ firmware_unit_tests/Testing/
 
 doxygen_output/
 
+firmware/base/generated/signal_graph/signal_graph.png
+
 .venv
 
 __pycache__/

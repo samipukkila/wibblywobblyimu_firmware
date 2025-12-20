@@ -1,81 +1,87 @@
 {
-    "version": "2.0.0",
-    "tasks": [
-        {
-            "label": "build_debug",
-            "type": "shell",
-            "command": "cd ${workspaceFolder}/firmware && cmake --preset Debug && cmake --build build/ --preset Debug",
-            "problemMatcher": [
-                "$gcc"
-            ],
-            "group": {
-                "kind": "build",
-                "isDefault": true
-            }
-        },
-        {
-            "label": "flash_debug",
-            "type": "shell",
-            "command": "STM32_Programmer_CLI -c port=SWD -w ${workspaceFolder}/firmware/build/Debug/firmware.elf && STM32_Programmer_CLI -c port=SWD -hardRst",
-            "problemMatcher": []
-        },
-        {
-            "label": "build_and_flash_debug",
-            "type": "shell",
-            "dependsOn": [
-                "build_debug",
-                "flash_debug"
-            ],
-            "dependsOrder": "sequence",
-            "problemMatcher": []
-        },
-        {
-            "label": "build_unit_tests",
-            "type": "shell",
-            "command": "cd ${workspaceFolder}/firmware_unit_tests && cmake --preset Test && cmake --build build/ --preset Test",
-            "problemMatcher": [
-                "$gcc"
-            ],
-            "group": {
-                "kind": "build",
-                "isDefault": false
-            }
-        },
-        {
-            "label": "run_unit_tests",
-            "type": "shell",
-            "command": "cd ${workspaceFolder}/firmware_unit_tests && ctest --output-on-failure --preset Test",
-            "problemMatcher": [],
-            "group": {
-                "kind": "test",
-                "isDefault": false
-            }
-        },
-        {
-            "label": "build_and_run_unit_tests",
-            "type": "shell",
-            "dependsOn": [
-                "build_unit_tests",
-                "run_unit_tests"
-            ],
-            "dependsOrder": "sequence",
-            "problemMatcher": [],
-            "group": {
-                "kind": "test",
-                "isDefault": true
-            }
-        },
-        {
-            "label": "create_fake",
-            "type": "shell",
-            "command": "python -m venv ${workspaceFolder}/scripts/fake_gen/.venv && . ${workspaceFolder}/scripts/fake_gen/.venv/bin/activate && python -m pip install -r  ${workspaceFolder}/scripts/fake_gen/requirements.txt && python ${workspaceFolder}/scripts/fake_gen/fake_gen.py ${file}",
-            "problemMatcher": []
-        },
-        {
-            "label": "update_can_dbc",
-            "type": "shell",
-            "command": "python -m venv ${workspaceFolder}/scripts/dbc_gen/.venv && . ${workspaceFolder}/scripts/dbc_gen/.venv/bin/activate && python -m pip install -r  ${workspaceFolder}/scripts/dbc_gen/requirements.txt && ${workspaceFolder}/scripts/dbc_gen/generate_can_databases.bash",
-            "problemMatcher": []
-        }
-    ]
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build_debug",
+      "type": "shell",
+      "command": "cd ${workspaceFolder}/firmware && cmake --preset Debug && cmake --build build/ --preset Debug",
+      "problemMatcher": [
+        "$gcc"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "flash_debug",
+      "type": "shell",
+      "command": "STM32_Programmer_CLI -c port=SWD -w ${workspaceFolder}/firmware/build/Debug/firmware.elf && STM32_Programmer_CLI -c port=SWD -hardRst",
+      "problemMatcher": []
+    },
+    {
+      "label": "build_and_flash_debug",
+      "type": "shell",
+      "dependsOn": [
+        "build_debug",
+        "flash_debug"
+      ],
+      "dependsOrder": "sequence",
+      "problemMatcher": []
+    },
+    {
+      "label": "build_unit_tests",
+      "type": "shell",
+      "command": "cd ${workspaceFolder}/firmware_unit_tests && cmake --preset Test && cmake --build build/ --preset Test",
+      "problemMatcher": [
+        "$gcc"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": false
+      }
+    },
+    {
+      "label": "run_unit_tests",
+      "type": "shell",
+      "command": "cd ${workspaceFolder}/firmware_unit_tests && ctest --output-on-failure --preset Test",
+      "problemMatcher": [],
+      "group": {
+        "kind": "test",
+        "isDefault": false
+      }
+    },
+    {
+      "label": "build_and_run_unit_tests",
+      "type": "shell",
+      "dependsOn": [
+        "build_unit_tests",
+        "run_unit_tests"
+      ],
+      "dependsOrder": "sequence",
+      "problemMatcher": [],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "create_fake",
+      "type": "shell",
+      "command": "python -m venv ${workspaceFolder}/scripts/fake_gen/.venv && . ${workspaceFolder}/scripts/fake_gen/.venv/bin/activate && python -m pip install -r  ${workspaceFolder}/scripts/fake_gen/requirements.txt && python ${workspaceFolder}/scripts/fake_gen/fake_gen.py ${file}",
+      "problemMatcher": []
+    },
+    {
+      "label": "update_can_dbc",
+      "type": "shell",
+      "command": "python -m venv ${workspaceFolder}/scripts/dbc_gen/.venv && . ${workspaceFolder}/scripts/dbc_gen/.venv/bin/activate && python -m pip install -r  ${workspaceFolder}/scripts/dbc_gen/requirements.txt && ${workspaceFolder}/scripts/dbc_gen/generate_can_databases.bash",
+      "problemMatcher": []
+    },
+    {
+      "label": "update_base_sw",
+      "type": "shell",
+      "command": "${workspaceFolder}/scripts/base_gen/generate_base_software.bash",
+      "problemMatcher": []
+    }
+  ]
 }

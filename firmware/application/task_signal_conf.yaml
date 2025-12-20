@@ -1,0 +1,73 @@
+signal_type_headers:
+  - stdbool.h
+  - stdint.h
+  - signal_types.h
+
+platform:
+  stack_type_t_bits: 32
+
+signals:
+  - name: ImuPhysical
+    type: imu_float_t
+  - name: ImuRaw
+    type: imu_raw_t
+  - name: ImuDataTimestamp
+    type: uint32_t
+  - name: ImuAccelSentTimestamp
+    type: uint32_t
+  - name: ImuGyroSentTimestamp
+    type: uint32_t
+  - name: ImuDelayRecord
+    type: imu_delay_record_t
+  - name: CanBusStatus
+    type: can_bus_status_t
+
+tasks:
+  - name: Can_PublishImuPhysical
+    priority: 3
+    stack: 960
+    reads:
+      - ImuPhysical
+  - name: Can_PublishImuDelay
+    priority: 2
+    stack: 960
+    reads:
+      - ImuDelayRecord
+  - name: Imu_DelayMonitor
+    priority: 2
+    stack: 960
+    reads:
+      - ImuDataTimestamp
+      - ImuAccelSentTimestamp
+      - ImuGyroSentTimestamp
+    writes:
+      - ImuDelayRecord
+  - name: Imu_Raw2Physical
+    priority: 4
+    stack: 960
+    reads:
+      - ImuRaw
+    writes:
+      - ImuPhysical
+  - name: Can_Manager
+    priority: 2
+    stack: 480
+    writes:
+      - CanBusStatus
+  - name: StatusLedUpdate
+    priority: 2
+    stack: 480
+    reads:
+      - CanBusStatus
+
+interrupts:
+  - name: Imu_SampleReadyIsr
+    writes:
+      - ImuRaw
+      - ImuDataTimestamp
+  - name: Can_ImuAccSentIsr
+    writes:
+      - ImuAccelSentTimestamp
+  - name: Can_ImuGyroSentIsr
+    writes:
+      - ImuGyroSentTimestamp
