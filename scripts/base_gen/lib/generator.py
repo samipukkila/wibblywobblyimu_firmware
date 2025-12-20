@@ -167,4 +167,5 @@ def generate_signal_graph(model_path: Path, out_path: Path):
         for read_signal in intr.reads:
             g.edge(read_signal, f"{intr.name}_reader")
 
-    g.render(filename=out_path.stem, format=fmt, cleanup=True)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    g.render(filename=out_path.parent / out_path.stem, format=fmt, cleanup=True)
