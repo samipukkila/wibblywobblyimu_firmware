@@ -1,47 +1,102 @@
 {
-    "version": "0.2.0",
-    "configurations": [
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "HIL tests: dev suite",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": [
+        "-c",
+        "pytest_dev.ini"
+      ],
+      "cwd": "${workspaceFolder}/firmware_hil_tests",
+      "python": "${workspaceFolder}/firmware_hil_tests/.venv/bin/python",
+      "console": "integratedTerminal",
+      "justMyCode": false,
+      "presentation": {
+        "group": "hil",
+        "order": 1
+      }
+    },
+    {
+      "name": "HIL tests: prod suite",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": [
+        "-c",
+        "pytest_prod.ini"
+      ],
+      "cwd": "${workspaceFolder}/firmware_hil_tests",
+      "python": "${workspaceFolder}/firmware_hil_tests/.venv/bin/python",
+      "console": "integratedTerminal",
+      "justMyCode": false,
+      "presentation": {
+        "group": "hil",
+        "order": 2
+      }
+    },
+    {
+      "name": "HIL tests: current file",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": [
+        "-c",
+        "pytest_dev.ini",
+        "${file}"
+      ],
+      "cwd": "${workspaceFolder}/firmware_hil_tests",
+      "python": "${workspaceFolder}/firmware_hil_tests/.venv/bin/python",
+      "console": "integratedTerminal",
+      "justMyCode": false,
+      "presentation": {
+        "group": "hil",
+        "order": 3
+      }
+    },
+    {
+      "name": "Current unit test",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/firmware_unit_tests/build/Test/bin/${fileBasenameNoExtension}",
+      "args": [],
+      "stopAtEntry": false,
+      "cwd": "${fileDirname}",
+      "environment": [],
+      "externalConsole": false,
+      "MIMode": "gdb",
+      "preLaunchTask": "build_unit_tests",
+      "setupCommands": [
         {
-            "name": "Current unit test",
-            "type": "cppdbg",
-            "request": "launch",
-            "program": "${workspaceFolder}/firmware_unit_tests/build/Test/bin/${fileBasenameNoExtension}",
-            "args": [],
-            "stopAtEntry": false,
-            "cwd": "${fileDirname}",
-            "environment": [],
-            "externalConsole": false,
-            "MIMode": "gdb",
-            "preLaunchTask": "build_unit_tests",
-            "setupCommands": [
-                {
-                    "description": "Enable pretty-printing for gdb",
-                    "text": "-enable-pretty-printing",
-                    "ignoreFailures": true
-                },
-                {
-                    "description": "Set Disassembly Flavor to Intel",
-                    "text": "-gdb-set disassembly-flavor intel",
-                    "ignoreFailures": true
-                }
-            ]
+          "description": "Enable pretty-printing for gdb",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
         },
         {
-            "name": "Cortex debug",
-            "cwd": "${workspaceFolder}",
-            "executable": "${workspaceFolder}/firmware/build/Debug/firmware.elf",
-            "request": "launch",
-            "type": "cortex-debug",
-            "servertype": "openocd",
-            "configFiles": [
-                "interface/stlink.cfg",
-                "target/stm32f1x.cfg"
-            ],
-            "gdbPath": "/usr/bin/gdb-multiarch",
-            "armToolchainPath": "/usr/bin",
-            "preLaunchTask": "build_and_flash_debug",
-            "svdFile": "${workspaceFolder}/firmware/3rdparty/STM32F103.svd",
-            "rtos": "FreeRTOS"
+          "description": "Set Disassembly Flavor to Intel",
+          "text": "-gdb-set disassembly-flavor intel",
+          "ignoreFailures": true
         }
-    ]
+      ]
+    },
+    {
+      "name": "Cortex debug",
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}/firmware/build/Debug/firmware.elf",
+      "request": "launch",
+      "type": "cortex-debug",
+      "servertype": "openocd",
+      "configFiles": [
+        "interface/stlink.cfg",
+        "target/stm32f1x.cfg"
+      ],
+      "gdbPath": "/usr/bin/gdb-multiarch",
+      "armToolchainPath": "/usr/bin",
+      "preLaunchTask": "build_and_flash_debug",
+      "svdFile": "${workspaceFolder}/firmware/3rdparty/STM32F103.svd",
+      "rtos": "FreeRTOS"
+    }
+  ]
 }

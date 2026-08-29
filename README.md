@@ -81,6 +81,7 @@ ctest --output-on-failure --preset Test
   - `firmware/freertos_integration` project-specific configuration for the FreeRTOS
   - `firmware/hal` link between the application and the cubemx
 - `firmware_unit_tests/` — Unit tests running on regular PC
+- `firmware_hil_tests/` — Hardware-in-the-loop tests running against a real board
 - `scripts/` — Utility scripts (for example DBC generator)
 - `ci_scripts/` — Scripts running in the CI
 - `images/` — Dockerfiles for development

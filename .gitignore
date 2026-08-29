@@ -15,3 +15,6 @@ firmware/base/generated/signal_graph/signal_graph.png
 
 __pycache__/
 *.pyc
+.pytest_cache/
+
+firmware_hil_tests/results/

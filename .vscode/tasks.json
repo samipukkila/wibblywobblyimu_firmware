@@ -82,6 +82,40 @@
       "type": "shell",
       "command": "${workspaceFolder}/scripts/base_gen/generate_base_software.bash",
       "problemMatcher": []
+    },
+    {
+      "label": "setup_hil_tests",
+      "type": "shell",
+      "command": "python -m venv ${workspaceFolder}/firmware_hil_tests/.venv && . ${workspaceFolder}/firmware_hil_tests/.venv/bin/activate && python -m pip install -c ${workspaceFolder}/firmware_hil_tests/constraints.txt -r ${workspaceFolder}/firmware_hil_tests/requirements.txt",
+      "problemMatcher": []
+    },
+    {
+      "label": "run_hil_dev_tests",
+      "type": "shell",
+      "command": ". ${workspaceFolder}/firmware_hil_tests/.venv/bin/activate && cd ${workspaceFolder}/firmware_hil_tests && python -m pytest -c pytest_dev.ini",
+      "problemMatcher": [],
+      "dependsOn": [
+        "setup_hil_tests"
+      ],
+      "dependsOrder": "sequence",
+      "group": {
+        "kind": "test",
+        "isDefault": false
+      }
+    },
+    {
+      "label": "run_hil_prod_tests",
+      "type": "shell",
+      "command": ". ${workspaceFolder}/firmware_hil_tests/.venv/bin/activate && cd ${workspaceFolder}/firmware_hil_tests && python -m pytest -c pytest_prod.ini",
+      "problemMatcher": [],
+      "dependsOn": [
+        "setup_hil_tests"
+      ],
+      "dependsOrder": "sequence",
+      "group": {
+        "kind": "test",
+        "isDefault": false
+      }
     }
   ]
 }
