@@ -16,11 +16,25 @@ report, so the report says what each test checks without opening the source.
 """
 import html
 import inspect
+import logging
+import os
 from pathlib import Path
 
 import pytest
 
+from lib.microdatawiggler_py import MicroDataWiggler
+
 REPORT_NAME = "report.html"
+
+# The firmware the wiggler flashes and resolves variable names from. Override
+# with HIL_ELF to test a different build.
+ELF_PATH = os.environ.get(
+    "HIL_ELF",
+    str(Path(__file__).resolve().parents[1] / "firmware" / "build" / "Debug" / "firmware.elf"),
+)
+
+# Serial number of the ST-Link to use, when more than one is plugged in.
+PROBE_ID = os.environ.get("HIL_PROBE_ID") or None
 
 def pytest_addoption(parser):
     parser.addini(
@@ -31,6 +45,10 @@ def pytest_addoption(parser):
 
 
 def pytest_configure(config):
+    # pyocd narrates the whole ROM table and CPU discovery at INFO on every
+    # connect, which would bury the values the tests log.
+    logging.getLogger("pyocd").setLevel(logging.WARNING)
+
     results_dir = Path(config.rootpath) / config.getini("hil_results_dir")
     results_dir.mkdir(parents=True, exist_ok=True)
     # Produce a self-contained HTML report by default when pytest-html is
@@ -38,6 +56,18 @@ def pytest_configure(config):
     if config.pluginmanager.hasplugin("html") and not getattr(config.option, "htmlpath", None):
         config.option.htmlpath = str(results_dir / REPORT_NAME)
         config.option.self_contained_html = True
+
+
+# -- the board ----------------------------------------------------------
+@pytest.fixture(scope="session")
+def wiggler():
+    """The board over SWD, attached to without resetting or halting it.
+
+    Attaching does not disturb the running firmware, so this is safe for both
+    suites; flashing and resetting are left to whoever asks for them.
+    """
+    with MicroDataWiggler(ELF_PATH, unique_id=PROBE_ID) as wiggler:
+        yield wiggler
 
 
 # -- test descriptions in the HTML report -------------------------------
