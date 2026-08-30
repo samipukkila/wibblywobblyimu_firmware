@@ -64,16 +64,21 @@ GYRO_NOISE_LIMIT_MDPS = GYRO_NOISE_DENSITY_MDPS * MARGIN
 # values, so a round that sees it change is a round holding a new sample.
 SAMPLE_COUNTER = "g_test_sample_counter"
 
+# axis, variable, datasheet density (typical, from the LSM6DSR datasheet), test
+# limit (datasheet x MARGIN), native->datasheet unit scale, native unit, density unit.
 AXES = [
-    ("acceleration_x", "g_test_acceleration_x", ACCEL_NOISE_LIMIT_UG, MS2_TO_UG, "m/s^2", "ug"),
-    ("acceleration_y", "g_test_acceleration_y", ACCEL_NOISE_LIMIT_UG, MS2_TO_UG, "m/s^2", "ug"),
-    ("acceleration_z", "g_test_acceleration_z", ACCEL_NOISE_LIMIT_UG, MS2_TO_UG, "m/s^2", "ug"),
-    ("angular_velocity_x", "g_test_angular_velocity_x", GYRO_NOISE_LIMIT_MDPS, RAD_S_TO_MDPS,
-     "rad/s", "mdps"),
-    ("angular_velocity_y", "g_test_angular_velocity_y", GYRO_NOISE_LIMIT_MDPS, RAD_S_TO_MDPS,
-     "rad/s", "mdps"),
-    ("angular_velocity_z", "g_test_angular_velocity_z", GYRO_NOISE_LIMIT_MDPS, RAD_S_TO_MDPS,
-     "rad/s", "mdps"),
+    ("acceleration_x", "g_test_acceleration_x", ACCEL_NOISE_DENSITY_UG, ACCEL_NOISE_LIMIT_UG,
+     MS2_TO_UG, "m/s^2", "ug"),
+    ("acceleration_y", "g_test_acceleration_y", ACCEL_NOISE_DENSITY_UG, ACCEL_NOISE_LIMIT_UG,
+     MS2_TO_UG, "m/s^2", "ug"),
+    ("acceleration_z", "g_test_acceleration_z", ACCEL_NOISE_DENSITY_UG, ACCEL_NOISE_LIMIT_UG,
+     MS2_TO_UG, "m/s^2", "ug"),
+    ("angular_velocity_x", "g_test_angular_velocity_x", GYRO_NOISE_DENSITY_MDPS,
+     GYRO_NOISE_LIMIT_MDPS, RAD_S_TO_MDPS, "rad/s", "mdps"),
+    ("angular_velocity_y", "g_test_angular_velocity_y", GYRO_NOISE_DENSITY_MDPS,
+     GYRO_NOISE_LIMIT_MDPS, RAD_S_TO_MDPS, "rad/s", "mdps"),
+    ("angular_velocity_z", "g_test_angular_velocity_z", GYRO_NOISE_DENSITY_MDPS,
+     GYRO_NOISE_LIMIT_MDPS, RAD_S_TO_MDPS, "rad/s", "mdps"),
 ]
 
 _LOG = logging.getLogger("hil")
@@ -116,12 +121,12 @@ def noise_recording(wiggler) -> NoiseRecording:
 
 
 @pytest.mark.parametrize(
-    "axis, variable, limit, to_datasheet_units, unit, density_unit",
+    "axis, variable, datasheet, limit, to_datasheet_units, unit, density_unit",
     AXES,
     ids=[axis for axis, *_ in AXES],
 )
 def test_axis_noise(
-    report_plot, noise_recording, axis, variable, limit, to_datasheet_units,
+    report_plot, noise_recording, axis, variable, datasheet, limit, to_datasheet_units,
     unit, density_unit,
 ):
     """The axis' noise density at rest stays within the datasheet's figure."""
@@ -143,12 +148,13 @@ def test_axis_noise(
         f"  offset_{unit}: {offset:.5f}\n"
         f"  noise_density_{density_unit}/rtHz: {mean_density:.2f}\n"
         f"  median_density_{density_unit}/rtHz: {float(np.median(density)):.2f}\n"
+        f"  datasheet_{density_unit}/rtHz: {datasheet:.2f}\n"
         f"  limit_{density_unit}/rtHz: {limit:.2f}\n"
         f"  headroom: {100.0 * (1.0 - mean_density / limit):.0f}%"
     )
 
     figure = _plot(axis, unit, density_unit, series, offset, sample_rate_hz,
-                   frequencies, density, mean_density, limit)
+                   frequencies, density, mean_density, datasheet, limit)
     report_plot(figure, f"noise_{axis}")
 
     assert mean_density <= limit, (
@@ -201,7 +207,7 @@ def _noise_density(series, sample_rate_hz, to_datasheet_units):
 
 
 def _plot(axis, unit, density_unit, series, offset, sample_rate_hz,
-          frequencies, density, mean_density, limit):
+          frequencies, density, mean_density, datasheet, limit):
     """The samples themselves, and the noise density they add up to."""
     from matplotlib import pyplot
 
@@ -218,8 +224,10 @@ def _plot(axis, unit, density_unit, series, offset, sample_rate_hz,
 
     density_plot.plot(frequencies, density, linewidth=0.8, color="#1f77b4",
                       label="measured density")
+    density_plot.axhline(datasheet, color="#e6b800", linestyle="--",
+                         label=f"datasheet {datasheet:.1f} {density_unit}/rtHz")
     density_plot.axhline(limit, color="#d62728", linestyle="--",
-                         label=f"limit {limit:.1f} {density_unit}/rtHz")
+                         label=f"test limit {limit:.1f} {density_unit}/rtHz")
     density_plot.axhline(mean_density, color="#2ca02c", linestyle=":",
                          label=f"mean {mean_density:.1f} {density_unit}/rtHz")
     density_plot.set_xlabel("frequency (Hz)")
