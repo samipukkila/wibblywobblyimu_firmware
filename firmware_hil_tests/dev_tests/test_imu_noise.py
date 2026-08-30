@@ -17,18 +17,23 @@ sensor noise alike. In the spectrum the two are told apart - vibration is peaks
 at low frequency, sensor noise is the flat floor.
 
 The samples come from the `g_test_*` variables the IMU task publishes one axis
-per variable, so each read is a single atomic 32-bit transfer.
+per variable, so each read is a single atomic 32-bit transfer. All six axes are
+recorded together in a single pass when the module starts; each test then only
+analyses and plots its own axis.
 """
 import logging
 import math
 import statistics
 import time
+from dataclasses import dataclass
 
 import numpy as np
 import pytest
 from scipy import signal
 
-RECORD_SECONDS = 0.5
+# Longer than a single-axis recording needs, because every round now reads all
+# six axes plus the counter, so the probe catches fewer IMU samples per second.
+RECORD_SECONDS = 2.0
 
 # Segment length for Welch's method: at ~880 samples/s a 0.5s recording splits
 # into three half-overlapping segments, averaging out the per-bin variance while
@@ -74,22 +79,40 @@ AXES = [
 _LOG = logging.getLogger("hil")
 
 
-@pytest.fixture(scope="module")
-def sample_rate_hz(wiggler):
-    """The IMU's actual output data rate, counted off its own sample counter.
+@dataclass(frozen=True)
+class NoiseRecording:
+    """One at-rest recording of every IMU axis, shared by the whole module."""
 
-    The nominal rate is 833Hz, but the LSM6DSR's internal oscillator is only
-    good to a few percent and the spectrum's frequency axis follows the real
-    rate, so it is measured rather than assumed.
+    recording: object
+    sample_rate_hz: float
+
+
+@pytest.fixture(scope="module")
+def noise_recording(wiggler) -> NoiseRecording:
+    """Record every IMU axis once, at rest, for all the tests to analyse.
+
+    Every `g_test_*` axis and the sample counter are recorded together in a
+    single pass, so the board is only sampled once no matter how many axes are
+    checked. The counter also gives the IMU's real output data rate: the nominal
+    rate is 833Hz, but the LSM6DSR's internal oscillator is only good to a few
+    percent and the spectrum's frequency axis follows the real rate, so it is
+    measured here rather than assumed.
     """
-    wiggler.start_recording([SAMPLE_COUNTER])
-    time.sleep(1.0)
+    variables = [variable for _, variable, *_ in AXES]
+    wiggler.start_recording([*variables, SAMPLE_COUNTER])
+    time.sleep(RECORD_SECONDS)
     recording = wiggler.stop_recording()
 
     counts = recording.values(SAMPLE_COUNTER)
-    rate = (counts[-1] - counts[0]) / recording.duration_s
-    _LOG.info(f"IMU sample rate\n  measured_hz: {rate:.1f}\n  nominal_hz: 833.0")
-    return rate
+    sample_rate_hz = (counts[-1] - counts[0]) / recording.duration_s
+    _LOG.info(
+        "IMU noise recording\n"
+        f"  rounds: {len(recording.samples)}\n"
+        f"  duration_s: {recording.duration_s:.2f}\n"
+        f"  sample_rate_hz: {sample_rate_hz:.1f}\n"
+        f"  nominal_hz: 833.0"
+    )
+    return NoiseRecording(recording, sample_rate_hz)
 
 
 @pytest.mark.parametrize(
@@ -98,13 +121,12 @@ def sample_rate_hz(wiggler):
     ids=[axis for axis, *_ in AXES],
 )
 def test_axis_noise(
-    wiggler, report_plot, sample_rate_hz, axis, variable, limit, to_datasheet_units,
+    report_plot, noise_recording, axis, variable, limit, to_datasheet_units,
     unit, density_unit,
 ):
     """The axis' noise density at rest stays within the datasheet's figure."""
-    wiggler.start_recording([variable, SAMPLE_COUNTER])
-    time.sleep(RECORD_SECONDS)
-    recording = wiggler.stop_recording()
+    recording = noise_recording.recording
+    sample_rate_hz = noise_recording.sample_rate_hz
 
     series, skipped = _filter_duplicate_samples(recording, variable)
 
