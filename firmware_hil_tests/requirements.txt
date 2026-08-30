@@ -3,3 +3,5 @@ pytest
 pytest-html
 pyocd
 pyelftools
+matplotlib
+scipy

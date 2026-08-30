@@ -14,6 +14,7 @@ suites never overwrite each other's results.
 Every test's docstring summary becomes a Description column in the HTML
 report, so the report says what each test checks without opening the source.
 """
+import base64
 import html
 import inspect
 import logging
@@ -44,6 +45,9 @@ def pytest_addoption(parser):
     )
 
 
+_pending_artifacts = []
+
+
 def pytest_configure(config):
     # pyocd narrates the whole ROM table and CPU discovery at INFO on every
     # connect, which would bury the values the tests log.
@@ -70,6 +74,33 @@ def wiggler():
         yield wiggler
 
 
+@pytest.fixture
+def results_dir(request) -> Path:
+    """The directory this suite writes its report, log and plots into."""
+    return Path(request.config.rootpath) / request.config.getini("hil_results_dir")
+
+
+@pytest.fixture
+def report_plot(results_dir):
+    """Save a matplotlib figure and embed it in the HTML report."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    from matplotlib import pyplot
+
+    plots_dir = results_dir / "plots"
+    plots_dir.mkdir(parents=True, exist_ok=True)
+
+    def save(figure, name: str) -> Path:
+        path = plots_dir / f"{name}.png"
+        figure.savefig(path, dpi=120, bbox_inches="tight")
+        pyplot.close(figure)
+        _pending_artifacts.append((path, name))
+        return path
+
+    return save
+
+
 # -- test descriptions in the HTML report -------------------------------
 def _describe(item):
     """The test's docstring summary: everything up to the first blank line,
@@ -82,7 +113,24 @@ def _describe(item):
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
     outcome = yield
-    outcome.get_result().description = _describe(item)
+    report = outcome.get_result()
+    report.description = _describe(item)
+    if call.when != "setup" and _pending_artifacts:
+        _attach(report, _pending_artifacts)
+        _pending_artifacts.clear()
+
+
+def _attach(report, artifacts):
+    """Embed the plots as base64 images, keeping report.html self-contained."""
+    try:
+        from pytest_html import extras
+    except ImportError:
+        return
+    report_extras = getattr(report, "extras", [])
+    for path, name in artifacts:
+        encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+        report_extras.append(extras.png(encoded, name=name))
+    report.extras = report_extras
 
 
 def pytest_html_results_table_header(cells):
